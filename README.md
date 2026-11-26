@@ -1,0 +1,67 @@
+# GrantOrbit
+
+GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
+
+## Version 0.4.0 — Write, Sheets, and your own API
+
+- OpenAI Responses, Anthropic Messages, Gemini, and HTTPS OpenAI-compatible API generation, alongside automatic/manual Ollama selection. No automatic provider fallback.
+- Information-leakage disclaimer when configuring an API, native consent enforcement, and approval of the selected recipient for each analysis.
+- Drag-and-drop DOCX, text-based PDF, and XLSX import, with local text preparation for the advisor.
+- A Word-compatible rich-text editor with headings, fonts, colours, emphasis, alignment, lists, checklists, images, links, tables, find/replace, page breaks, paper size, orientation, margins, headers, footers and page numbers.
+- A spreadsheet workspace with formulas, multiple sheets, row/column operations, formatting, sorting, filters, conditional formatting, validation and find/replace.
+- Separate working copies, ten-second autosave, saved file versions, optimistic conflict detection, and original-upload retention. Saving a working copy makes the original inactive for analysis; it remains available in Documents.
+- Export documents and analyses as Word/PDF; export spreadsheets as XLSX/PDF. Desktop exports are written to the workspace’s `exports` folder.
+
+This is a practical Office-compatible editing workspace, not full Microsoft Word/Excel parity. DOCX import prioritises document structure; advanced layout, tracked changes, comments, footnotes and fields may be simplified. PDF conversion extracts text, not original layout or scanned images. XLSX interchange preserves core values, formulas, common formatting, merges and dimensions. Filter/validation/conditional-formatting editor features are saved in GrantOrbit’s snapshot but not currently translated into XLSX rules. Macros, charts and pivot tables are not supported. Review exported files before submission. See [the capabilities and verification notes](docs/RELEASE-0.4.md).
+
+## Version 0.3.0
+
+- Redesigned light, dark, and system themes with a modern dashboard, luminous cards, clear navigation, and keyboard focus states.
+- Task-aware automatic Ollama selection, with manual override and an installed-model size limit.
+- Local source-grounded questions, summaries, preliminary proposal reviews, compliance checklists, and gap analysis.
+- Saved analyses with inspectable, versioned source excerpts and Markdown report export to the workspace’s `exports` folder.
+- Local search (`⌘K`) across grant libraries, projects, latest document text, and saved analyses.
+- Consolidated funder/internal deadlines, project status changes, and document text/version inspection.
+- Explicit feature inventory in **Features & help**, distinguishing available features from planned work.
+
+Open a library or project, add text sources, and choose **AI advisor & saved analyses**. For proposal reviews, add proposal text and select a grant library with prepared guidance. AI results are preliminary and require human verification.
+
+Automatic mode selects only verified local chat models with sufficient advertised context. Questions/summaries use the smallest eligible model; review/compliance/gap tasks prefer reasoning capability and then size. This is a heuristic, not a benchmark or dynamic RAM monitor. It never downloads a model or falls back to a cloud model. Increase the size limit in Settings to allow larger installed models; runtime memory requirements exceed model disk size. If only one model is eligible, all tasks use that model.
+
+## Working local workflows
+
+This repository contains:
+
+- a Tauri 2 desktop shell with a React and TypeScript interface;
+- an onboarding wizard for local storage and Ollama model selection;
+- a Rust-owned SQLite database with versioned migrations;
+- native commands for settings, app status, and Ollama discovery;
+- editable Ollama model selection and optional cloud-provider credentials stored in macOS Keychain;
+- working grant-library creation and deletion;
+- working proposal-project creation and deletion, including deadlines and reviewer metadata;
+- drag-and-drop or picker-based document imports into UUID-backed managed folders;
+- pasted-text sources, local file opening, active/inactive controls, and retained versions;
+- immediate local text preparation and chunking for TXT, Markdown, CSV, HTML, JSON, and XML;
+- explicit grant-library selection for each proposal project;
+- live dashboard totals and review-readiness indicators;
+- privacy indicators and light, dark, and system themes;
+- architecture and privacy boundary documentation.
+
+DOCX, text-based PDF, XLSX and supported text files are prepared locally during import. PowerPoint, legacy DOC/XLS, encrypted documents and scanned PDFs may need conversion/OCR in another application. Retrieval is keyword-ranked and restricted to active latest versions in the current workspace plus explicitly linked grant libraries. Each request uses up to eight excerpts, capped at 1,000 characters each, with at most two per document. Saved snapshots match the supplied excerpts. AI citation markers are not independently verified.
+
+Funder-specific budget validation, editable workspace metadata, OCR, semantic retrieval, full-document compliance coverage, collaboration and backup/restore UI remain planned. Earlier [0.3 release notes](docs/RELEASE-0.3.md) are retained as historical documentation.
+
+## Development
+
+Prerequisites: the current Node.js LTS release, Rust stable, platform-specific Tauri prerequisites, and optionally Ollama.
+
+```sh
+npm install
+npm run tauri dev
+```
+
+Frontend-only development is available with `npm run dev`. In a normal browser, native calls are unavailable and the UI uses safe preview data; no content is transmitted anywhere.
+
+## Local data
+
+By default, Tauri stores `grantorbit.db` and application data inside the operating system's app-data directory. A user-selected workspace root is recorded during onboarding. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for storage, schema, RAG, citation, and security decisions.
