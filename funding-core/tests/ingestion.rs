@@ -231,3 +231,73 @@ fn absent_records_are_unlisted_only_after_complete_source_batch() {
     ingest_source(&mut c, "grants-gov", vec![record()]).unwrap();
     assert_ne!(catalogue(&c).unwrap().opportunities[0].status, "unlisted");
 }
+#[test]
+fn history_retention_uses_dates_and_keeps_closed_current_year_calls() {
+    let mut g = record();
+    g.status = "archived".into();
+    assert!(retain_for_collection(&g, 2026));
+    g.opens = Some("2020-01-01".into());
+    g.deadline = None;
+    g.title = "2026 fixture mentioned in title".into();
+    assert!(!retain_for_collection(&g, 2026));
+    g.deadlines = vec!["2026-02-01".into(), "2027-02-01".into()];
+    assert!(has_call_year(&g, 2026));
+    g.deadlines.clear();
+    g.status = "open".into();
+    assert!(retain_for_collection(&g, 2026));
+}
+#[test]
+fn eu_parser_preserves_multi_stage_dates_and_does_not_infer_member_countries() {
+    let v = json!({"totalResults":1,"results":[{"language":"en","url":"https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/FIXTURE","metadata":{"type":["1"],"identifier":["FIXTURE"],"title":["Fixture EU topic"],"callIdentifier":["FIXTURE-CALL"],"status":["31094503"],"startDate":["2025-10-01T00:00:00.000+0000"],"deadlineDate":["2026-01-01T00:00:00.000+0000","2027-01-01T00:00:00.000+0000"]}}]});
+    let (gs, total) = parse_eu(&v).unwrap();
+    assert_eq!(total, 1);
+    assert_eq!(gs[0].status, "closed");
+    assert_eq!(gs[0].country, "EU");
+    assert_eq!(gs[0].deadlines.len(), 2);
+    assert!(has_call_year(&gs[0], 2026));
+    assert!(gs[0].eligibility.is_empty());
+    assert!(normalise(gs[0].clone()).is_ok());
+    let mut bad = v.clone();
+    bad["results"][0]["metadata"]["type"] = json!(["0"]);
+    assert!(parse_eu(&bad).is_err());
+    let mut bad = v.clone();
+    bad["results"][0]["metadata"]["deadlineDate"] = json!(["unknown date"]);
+    assert!(parse_eu(&bad).is_err());
+    assert!(parse_eu(&json!({"message":"API error"})).is_err());
+}
+#[test]
+fn eu_requests_use_json_parts_and_closed_calendar_year_ranges() {
+    let q = eu_query(2026, "opened").unwrap();
+    let text = q.to_string();
+    assert!(text.contains("31094503"));
+    assert!(text.contains("2026-01-01T00:00:00Z"));
+    assert!(text.contains("2026-12-31T23:59:59Z"));
+    let (header, body) = eu_multipart(&q);
+    assert!(header.contains("multipart/form-data"));
+    assert!(body.contains("filename=\"query.json\""));
+    assert!(body.contains("Content-Type: application/json"));
+    assert!(body.contains("name=\"displayLanguage\""));
+    assert!(eu_query(2026, "invalid").is_err());
+}
+#[test]
+fn absent_historical_records_keep_their_closed_status() {
+    let mut c = db();
+    let mut g = record();
+    g.status = "closed".into();
+    ingest_source(&mut c, "grants-gov", vec![g]).unwrap();
+    ingest_source(&mut c, "grants-gov", vec![]).unwrap();
+    assert_eq!(catalogue(&c).unwrap().opportunities[0].status, "closed");
+}
+#[test]
+fn multi_stage_expiry_advances_to_the_next_cutoff() {
+    let mut g = record();
+    g.deadline = Some("2026-02-01".into());
+    g.deadlines = vec!["2026-02-01".into(), "2026-12-20".into()];
+    let today = NaiveDate::from_ymd_opt(2026, 12, 7).unwrap();
+    assert_eq!(effective_deadline(&g, today).as_deref(), Some("2026-12-20"));
+    assert_eq!(current_status(&g, today), "open");
+    assert_eq!(
+        current_status(&g, NaiveDate::from_ymd_opt(2026, 12, 21).unwrap()),
+        "expired"
+    );
+}

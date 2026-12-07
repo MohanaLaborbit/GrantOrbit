@@ -1,5 +1,5 @@
 //! Public funding data only. This database never contains workspace documents or API keys.
-use chrono::{NaiveDate, Utc};
+use chrono::{Datelike, NaiveDate, Utc};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -61,6 +61,8 @@ pub struct Opportunity {
     pub fingerprint: String,
     #[serde(default)]
     pub detail_verified_at: Option<String>,
+    #[serde(default)]
+    pub deadlines: Vec<String>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -141,6 +143,18 @@ fn all(c: &Connection) -> Result<Vec<Opportunity>> {
         .map(|s| Ok(serde_json::from_str(&s)?))
         .collect()
 }
+pub fn effective_deadline(g: &Opportunity, today: NaiveDate) -> Option<String> {
+    if g.deadlines.is_empty() {
+        return g.deadline.clone();
+    }
+    let today = today.to_string();
+    g.deadlines
+        .iter()
+        .filter(|d| *d >= &today)
+        .min()
+        .or_else(|| g.deadlines.iter().max())
+        .cloned()
+}
 pub fn current_status(g: &Opportunity, today: NaiveDate) -> String {
     if matches!(
         g.status.as_str(),
@@ -148,7 +162,7 @@ pub fn current_status(g: &Opportunity, today: NaiveDate) -> String {
     ) {
         return g.status.clone();
     }
-    if g.deadline
+    if effective_deadline(g, today)
         .as_ref()
         .and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok())
         .is_some_and(|d| d < today)
@@ -169,6 +183,7 @@ pub fn catalogue(c: &Connection) -> Result<Catalogue> {
     let mut opportunities = all(c)?;
     let today = Utc::now().date_naive();
     for g in &mut opportunities {
+        g.deadline = effective_deadline(g, today);
         g.status = current_status(g, today);
     }
     let profile: Profile = serde_json::from_str(&pref(c, "profile")).unwrap_or_default();
@@ -263,7 +278,8 @@ pub fn update_alerts(c: &Connection) -> Result<()> {
         return Ok(());
     }
     let today = Utc::now().date_naive();
-    for g in all(c)? {
+    for mut g in all(c)? {
+        g.deadline = effective_deadline(&g, today);
         if !matches!(
             current_status(&g, today).as_str(),
             "open" | "upcoming" | "unknown"
@@ -416,19 +432,25 @@ pub fn normalise(mut g: Opportunity) -> Result<Opportunity> {
     ) {
         return Err("Invalid source status".into());
     }
-    for value in [&g.deadline, &g.opens].into_iter().flatten() {
+    for value in [&g.deadline, &g.opens]
+        .into_iter()
+        .flatten()
+        .chain(g.deadlines.iter())
+    {
         if iso(value).as_ref() != Some(value) {
             return Err("Invalid ISO source date".into());
         }
     }
+    g.deadlines.sort();
+    g.deadlines.dedup();
     g.id = hash(&g.url);
     let (d, c, k) = classify(&format!("{} {}", g.title, g.description));
     g.disciplines = d;
     g.career_stages = c;
     g.funding_type = k;
     g.fingerprint = hash(&format!(
-        "{}|{}|{}|{:?}|{:?}|{}",
-        g.title, g.description, g.eligibility, g.deadline, g.opens, g.status
+        "{}|{}|{}|{:?}|{:?}|{}|{:?}",
+        g.title, g.description, g.eligibility, g.deadline, g.opens, g.status, g.deadlines
     ));
     Ok(g)
 }
@@ -471,7 +493,10 @@ pub fn ingest_source(
         tx.execute("INSERT INTO opportunities(id,source_id,payload) VALUES(?1,?2,?3) ON CONFLICT(id) DO UPDATE SET source_id=excluded.source_id,payload=excluded.payload",params![g.id,g.source_id,serde_json::to_string(g)?])?;
     }
     if source_id == "grants-gov" {
-        for mut g in missing {
+        for mut g in missing
+            .into_iter()
+            .filter(|g| matches!(g.status.as_str(), "open" | "upcoming" | "unknown"))
+        {
             g.status = "unlisted".into();
             let g = normalise(g)?;
             tx.execute(
@@ -546,10 +571,133 @@ pub fn parse_grants(v: &Value) -> Result<(Vec<Opportunity>, usize)> {
             verified_at: Utc::now().to_rfc3339(),
             fingerprint: String::new(),
             detail_verified_at: None,
+            deadlines: vec![],
         });
     }
     Ok((out, total))
 }
+pub fn has_call_year(g: &Opportunity, year: i32) -> bool {
+    [&g.opens, &g.deadline]
+        .into_iter()
+        .flatten()
+        .chain(g.deadlines.iter())
+        .any(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").is_ok_and(|d| d.year() == year))
+}
+pub fn retain_for_collection(g: &Opportunity, year: i32) -> bool {
+    matches!(g.status.as_str(), "open" | "upcoming") || has_call_year(g, year)
+}
+pub fn eu_query(year: i32, scope: &str) -> Result<Value> {
+    let mut must = vec![json!({"terms":{"type":["1"]}})];
+    if scope == "active" {
+        must.push(json!({"terms":{"status":["31094501","31094502"]}}));
+    } else {
+        must.push(json!({"terms":{"status":["31094503"]}}));
+        let field = match scope {
+            "opened" => "startDate",
+            "deadline" => "deadlineDate",
+            _ => return Err("Unknown EU query scope".into()),
+        };
+        must.push(json!({"range":{field:{"gte":format!("{year}-01-01T00:00:00Z"),"lte":format!("{year}-12-31T23:59:59Z")}}}));
+    }
+    Ok(json!({"bool":{"must":must}}))
+}
+pub fn eu_multipart(query: &Value) -> (String, String) {
+    let boundary = "GrantOrbitFundingBoundary";
+    let part = |name: &str, value: String| {
+        format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"; filename=\"{name}.json\"\r\nContent-Type: application/json\r\n\r\n{value}\r\n")
+    };
+    let body=format!("{}{}--{boundary}\r\nContent-Disposition: form-data; name=\"displayLanguage\"\r\n\r\nen\r\n--{boundary}--\r\n",part("query",query.to_string()),part("languages","[\"en\"]".into()));
+    (format!("multipart/form-data; boundary={boundary}"), body)
+}
+pub fn parse_eu(v: &Value) -> Result<(Vec<Opportunity>, usize)> {
+    let total = v["totalResults"]
+        .as_u64()
+        .ok_or("EU API schema changed or query rejected: missing totalResults")?
+        as usize;
+    let records = v["results"]
+        .as_array()
+        .ok_or("EU API schema changed: missing results")?;
+    let mut out = Vec::new();
+    for r in records {
+        let m = &r["metadata"];
+        let first = |k: &str| {
+            m[k].as_array()
+                .and_then(|a| a.first())
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        if first("type") != "1" {
+            return Err("EU API returned a non-grant topic".into());
+        }
+        if field(r, "language") != "en" {
+            return Err("EU API did not respect the requested language".into());
+        }
+        let external_id = first("identifier");
+        if external_id.is_empty() {
+            return Err("EU topic identifier missing".into());
+        }
+        let date = |s: &str| -> Result<Option<String>> {
+            if s.is_empty() {
+                return Ok(None);
+            }
+            let prefix = s.get(..10).ok_or("Malformed EU date")?;
+            Ok(Some(iso(prefix).ok_or("Malformed EU date")?))
+        };
+        let mut deadlines = Vec::new();
+        if let Some(ds) = m["deadlineDate"].as_array() {
+            for d in ds {
+                let d = d.as_str().ok_or("Malformed EU deadline array")?;
+                if let Some(d) = date(d)? {
+                    deadlines.push(d);
+                }
+            }
+        }
+        deadlines.sort();
+        deadlines.dedup();
+        let today = Utc::now().date_naive().to_string();
+        let deadline = deadlines
+            .iter()
+            .find(|d| *d >= &today)
+            .or_else(|| deadlines.last())
+            .cloned();
+        let status = match first("status").as_str() {
+            "31094501" => "upcoming",
+            "31094502" => "open",
+            "31094503" => "closed",
+            _ => return Err("Unknown EU source status".into()),
+        }
+        .to_owned();
+        // Metadata only: do not copy third-party call documents or infer eligible countries.
+        out.push(Opportunity {
+            id: String::new(),
+            source_id: "eu-sedia".into(),
+            external_id,
+            title: first("title"),
+            funder: "European Commission".into(),
+            country: "EU".into(),
+            url: field(r, "url"),
+            description: format!(
+                "EU funding topic. Call: {}. See the official topic for the complete conditions.",
+                first("callIdentifier")
+            ),
+            eligibility: String::new(),
+            language: "en".into(),
+            opens: date(&first("startDate"))?,
+            deadline,
+            status,
+            disciplines: vec![],
+            career_stages: vec![],
+            funding_type: String::new(),
+            verified_at: Utc::now().to_rfc3339(),
+            fingerprint: String::new(),
+            detail_verified_at: None,
+            deadlines,
+        });
+    }
+    Ok((out, total))
+}
+
 pub fn parse_rss(xml: &str, source: &Source) -> Result<Vec<Opportunity>> {
     use quick_xml::{events::Event, Reader};
     let mut reader = Reader::from_str(xml);
@@ -617,6 +765,7 @@ pub fn parse_rss(xml: &str, source: &Source) -> Result<Vec<Opportunity>> {
                     verified_at: Utc::now().to_rfc3339(),
                     fingerprint: String::new(),
                     detail_verified_at: None,
+                    deadlines: vec![],
                 });
             }
             Event::Eof => break,
@@ -701,6 +850,7 @@ pub fn parse_web(html: &str, source: &Source) -> Result<Vec<Opportunity>> {
             verified_at: Utc::now().to_rfc3339(),
             fingerprint: String::new(),
             detail_verified_at: None,
+            deadlines: vec![],
         });
     }
     if out.is_empty() {
@@ -765,11 +915,13 @@ async fn collect(source: &Source) -> Result<Vec<Opportunity>> {
         "api" if source.id == "grants-gov" => {
             let mut out = Vec::new();
             let mut seen = BTreeSet::new();
-            for page in 0..100 {
-                let text=body(http.post(endpoint).json(&json!({"rows":100,"startRecordNum":page*100,"oppStatuses":"forecasted|posted"})).send().await?).await?;
+            // The public API ignores unsupported calendar date fields. Walk all statuses
+            // in larger pages, retaining live calls and current-calendar-year history.
+            for page in 0..150 {
+                let text=body(http.post(endpoint).json(&json!({"rows":1000,"startRecordNum":page*1000,"oppStatuses":"forecasted|posted|closed|archived"})).send().await?).await?;
                 let v: Value = serde_json::from_str(&text)?;
                 let (gs, total) = parse_grants(&v)?;
-                if total > 10000 {
+                if total > 150000 {
                     return Err(
                         "API result exceeds safe pagination limit; catalogue unchanged".into(),
                     );
@@ -781,9 +933,11 @@ async fn collect(source: &Source) -> Result<Vec<Opportunity>> {
                             "API pagination repeated an identifier; catalogue unchanged".into()
                         );
                     }
-                    out.push(g);
+                    if retain_for_collection(&g, Utc::now().year()) {
+                        out.push(g);
+                    }
                 }
-                if (page * 100 + raw_count) >= total {
+                if page * 1000 + raw_count >= total {
                     return Ok(out);
                 }
                 if raw_count == 0 {
@@ -792,6 +946,61 @@ async fn collect(source: &Source) -> Result<Vec<Opportunity>> {
                 tokio::time::sleep(Duration::from_millis(300)).await;
             }
             Err("Incomplete pagination".into())
+        }
+        "api" if source.id == "eu-sedia" => {
+            let mut out = std::collections::BTreeMap::new();
+            for scope in ["active", "opened", "deadline"] {
+                let mut page_signatures = BTreeSet::new();
+                for page in 1..=100 {
+                    let query = eu_query(Utc::now().year(), scope)?;
+                    let (content_type, payload) = eu_multipart(&query);
+                    let text = body(
+                        http.post(endpoint)
+                            .query(&[
+                                ("text", "*"),
+                                ("pageSize", "100"),
+                                ("pageNumber", &page.to_string()),
+                            ])
+                            .header(reqwest::header::CONTENT_TYPE, content_type)
+                            .body(payload)
+                            .send()
+                            .await?,
+                    )
+                    .await?;
+                    let v: Value = serde_json::from_str(&text)?;
+                    let (records, total) = parse_eu(&v)?;
+                    if total > 10000 {
+                        return Err("EU query exceeds safe pagination limit".into());
+                    }
+                    let raw_count = v["results"].as_array().unwrap().len();
+                    let signature = hash(&serde_json::to_string(
+                        &v["results"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|r| (&r["reference"], &r["url"]))
+                            .collect::<Vec<_>>(),
+                    )?);
+                    if raw_count > 0 && !page_signatures.insert(signature) {
+                        return Err(
+                            "EU API repeated an entire result page; catalogue unchanged".into()
+                        );
+                    }
+                    // The EU index can contain multiple documents for one topic. Count raw
+                    // hits for pagination and merge by the publisher's topic identifier.
+                    for g in records {
+                        out.insert(g.external_id.clone(), g);
+                    }
+                    if (page - 1) * 100 + raw_count >= total {
+                        break;
+                    }
+                    if raw_count == 0 || page == 100 {
+                        return Err("Incomplete EU pagination".into());
+                    }
+                    tokio::time::sleep(Duration::from_millis(300)).await;
+                }
+            }
+            Ok(out.into_values().collect())
         }
         "rss" => parse_rss(&body(http.get(endpoint).send().await?).await?, source),
         "web" => {
@@ -816,6 +1025,18 @@ async fn collect(source: &Source) -> Result<Vec<Opportunity>> {
 }
 // SQLite lease protects the desktop scheduler, manual sync and CLI from concurrent runs.
 pub async fn sync(path: &Path, force: bool) -> Result<Vec<SyncRun>> {
+    sync_selected(path, force, None).await
+}
+pub async fn sync_one(path: &Path, source_id: &str) -> Result<Vec<SyncRun>> {
+    if !registry()
+        .iter()
+        .any(|s| s.id == source_id && s.enabled && s.review == "verified")
+    {
+        return Err("Source is not approved for collection".into());
+    }
+    sync_selected(path, true, Some(source_id)).await
+}
+async fn sync_selected(path: &Path, force: bool, selected: Option<&str>) -> Result<Vec<SyncRun>> {
     let mut c = open(path)?;
     let now = Utc::now().timestamp();
     {
@@ -836,15 +1057,18 @@ pub async fn sync(path: &Path, force: bool) -> Result<Vec<SyncRun>> {
         }
         tx.commit()?;
     }
-    let result = sync_sources(&mut c).await;
+    let result = match tokio::time::timeout(Duration::from_secs(900), sync_sources(&mut c,selected)).await {
+        Ok(result)=>result,
+        Err(_)=>Err("Funding sync exceeded the 15-minute limit. Previous published data is retained; inspect source history and retry.".into()),
+    };
     c.execute("DELETE FROM preferences WHERE key='sync_lease'", [])?;
     result
 }
-async fn sync_sources(c: &mut Connection) -> Result<Vec<SyncRun>> {
+async fn sync_sources(c: &mut Connection, selected: Option<&str>) -> Result<Vec<SyncRun>> {
     let mut runs = Vec::new();
     for source in registry()
         .into_iter()
-        .filter(|s| s.enabled && s.review == "verified")
+        .filter(|s| s.enabled && s.review == "verified" && selected.is_none_or(|id| s.id == id))
     {
         let started_at = Utc::now().to_rfc3339();
         let result = collect(&source).await;

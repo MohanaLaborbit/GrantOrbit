@@ -1139,3 +1139,24 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ========================================
 
 
+
+
+Geographic country/continent metadata (GrantOrbit 0.5.1)
+Source: GeoNames — https://www.geonames.org/
+Dataset: https://download.geonames.org/export/dump/countryInfo.txt
+Downloaded: 2026-12-07
+Licence: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: selected country code, country name and continent code; excluded obsolete
+CS and AN records; retained all 249 ISO entries and GeoNames XK entry. The EU
+programme-origin grouping is added separately by GrantOrbit. Geographic grouping
+is for browsing and does not determine eligibility or political recognition.
+
+European Commission funding-topic metadata
+Source: European Union, Funding & Tenders Portal public Search API
+https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/support/apis
+Reuse policy: https://commission.europa.eu/legal-notice_en
+Licence: CC BY 4.0, except otherwise identified third-party material.
+GrantOrbit collects topic metadata, not third-party call documents. Dates,
+classification and display status are normalized/derived by GrantOrbit.
+No European Union endorsement is implied.

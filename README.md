@@ -2,6 +2,12 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.5.1 — Current-year calls and worldwide browsing
+
+Discover Funding defaults to the current calendar year and includes closed and archived calls. A call matches through its documented opening or any cutoff date; unknown dates and years in prose do not establish its call year. Select a different year or all collected years when needed.
+
+Verified collection now includes the European Commission Funding & Tenders API alongside Grants.gov. Country and continent filters expose 250 countries and territories across all seven continents, with explicit record/source counts and coverage gaps. **Geographic browsing does not mean every opportunity worldwide has been collected.** See [0.5.1 changes and verification](docs/RELEASE-0.5.1.md).
+
 ## Version 0.5.0 — Discover Funding
 
 - A separate searchable public funding catalogue and a global source registry with explicit verification/coverage states.
@@ -10,7 +16,7 @@ GrantOrbit is a local-first AI grant advisor and grant-management desktop applic
 - RSS and permitted-web connector tests, with unverified, broken or restricted sources disabled.
 - An opt-in GitHub daily catalogue workflow and an Xcode project that builds the existing Tauri macOS app.
 
-Current active coverage is **Grants.gov only**. The 27-entry registry is a roadmap; it is not complete worldwide coverage. See [coverage, setup, privacy and limitations](docs/FUNDING.md) and [verification results](docs/VERIFICATION-0.5.md).
+The initial 0.5.0 release collected Grants.gov only; 0.5.1 adds EU topics. The source registry remains a roadmap, not complete worldwide coverage. See [coverage, setup, privacy and limitations](docs/FUNDING.md) and [verification results](docs/VERIFICATION-0.5.md).
 
 ## Version 0.4.0 — Write, Sheets, and your own API
 

@@ -1,11 +1,14 @@
-use grantorbit_funding::{open, snapshot, sync};
+use grantorbit_funding::{open, snapshot, sync, sync_one};
 use std::path::PathBuf;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut args = std::env::args().skip(1);
     let db = PathBuf::from(args.next().unwrap_or_else(|| "funding.db".into()));
     let output = PathBuf::from(args.next().unwrap_or_else(|| "catalogue.json".into()));
-    let runs = sync(&db, true).await?;
+    let runs = match args.next() {
+        Some(source_id) => sync_one(&db, &source_id).await?,
+        None => sync(&db, true).await?,
+    };
     for r in &runs {
         eprintln!(
             "{}: {} ({} records) {}",

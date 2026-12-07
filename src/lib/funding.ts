@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import sources from "../../funding-core/sources.json";
+import countryData from "../../funding-core/countries.json";
 export interface FundingSource { id:string; name:string; country:string; homepage:string; endpoint:string|null; method:string; enabled:boolean; review:string; terms:string; notes:string }
-export interface Opportunity {id:string;sourceId:string;externalId:string;title:string;funder:string;country:string;url:string;description:string;eligibility:string;language:string;opens:string|null;deadline:string|null;status:string;disciplines:string[];careerStages:string[];fundingType:string;verifiedAt:string;fingerprint:string;detailVerifiedAt:string|null}
+export interface Opportunity {id:string;sourceId:string;externalId:string;title:string;funder:string;country:string;url:string;description:string;eligibility:string;language:string;opens:string|null;deadline:string|null;status:string;disciplines:string[];careerStages:string[];fundingType:string;verifiedAt:string;fingerprint:string;detailVerifiedAt:string|null;deadlines?:string[]}
 export interface Profile {country:string;keywords:string;careerStage:string}
 export interface FundingMatch {id:string;score:number;reasons:string[];uncertainties:string[]}
 export interface SyncRun {sourceId:string;startedAt:string;finishedAt:string;status:string;count:number;message:string}
@@ -12,5 +13,26 @@ export const fundingAttribution="This product uses the Grants.gov API but is not
 export const fundingNative=()=>"__TAURI_INTERNALS__" in window;
 export function fundingCatalogue():Promise<Catalogue>{return fundingNative()?invoke("funding_catalogue"):Promise.resolve({sources,opportunities:[],profile:{country:"",keywords:"",careerStage:""},matches:[],runs:[],alerts:[],dailySync:false});}
 export async function fundingAction<T>(command:string,args:Record<string,unknown>={}):Promise<T>{if(!fundingNative())throw new Error("Open the desktop app to sync funding, save preferences or use the Copilot. Browser preview contains no sample grants.");return invoke<T>(command,args);}
-// All filtering is local. Source status is computed by the native catalogue at read time.
-export function filterFunding(items:Opportunity[],query:string,country:string,status:string,discipline:string){const words=query.toLocaleLowerCase().split(/\s+/).filter(Boolean);return items.filter(g=>(!country||g.country===country)&&(!status||g.status===status)&&(!discipline||g.disciplines.includes(discipline))&&words.every(w=>`${g.title} ${g.funder} ${g.description} ${g.eligibility} ${g.externalId} ${g.disciplines.join(" ")}`.toLocaleLowerCase().includes(w)));}
+export interface FundingCountry {code:string;name:string;continent:string}
+export const fundingCountries:FundingCountry[]=countryData;
+export const countryName=(code:string)=>code==="EU"?"European Union / international programmes":fundingCountries.find(c=>c.code===code)?.name??code;
+export const countryContinent=(code:string)=>code==="EU"?"EU":fundingCountries.find(c=>c.code===code)?.continent??"";
+export function fundingYears(g:Opportunity):number[]{
+  // Fetch/update timestamps and years mentioned in prose never establish a call year.
+  return [...new Set([g.opens,g.deadline,...(g.deadlines??[])].filter((d):d is string=>Boolean(d)&&/^\d{4}-\d{2}-\d{2}$/.test(d!)).map(d=>Number(d.slice(0,4))))].sort();
+}
+export function filterFunding(items:Opportunity[],query:string,country:string,status:string,discipline:string,year:number|null=null,continent=""){
+  const words=query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter(g=>(!country||g.country===country)&&(!continent||countryContinent(g.country)===continent)&&(!status||g.status===status)&&(!discipline||g.disciplines.includes(discipline))&&(year===null||fundingYears(g).includes(year))&&words.every(w=>`${g.title} ${g.funder} ${g.description} ${g.eligibility} ${g.externalId} ${g.disciplines.join(" ")}`.toLocaleLowerCase().includes(w)));
+}
+export function countryCoverage(items:Opportunity[],sources:FundingSource[],year:number|null):{country:FundingCountry;records:number;activeSources:number;registeredSources:number}[]{
+  const counts=new Map<string,number>();
+  for(const g of items){if(year===null||fundingYears(g).includes(year))counts.set(g.country,(counts.get(g.country)??0)+1);}
+  return [...fundingCountries,{code:"EU",name:countryName("EU"),continent:"EU"}].map(country=>({country,records:counts.get(country.code)??0,activeSources:sources.filter(s=>s.country===country.code&&s.enabled).length,registeredSources:sources.filter(s=>s.country===country.code).length}));
+}
+
+export const continents = [
+  {code:"AF",name:"Africa"},{code:"AN",name:"Antarctica"},{code:"AS",name:"Asia"},
+  {code:"EU",name:"Europe"},{code:"NA",name:"North America"},
+  {code:"OC",name:"Oceania"},{code:"SA",name:"South America"},
+];

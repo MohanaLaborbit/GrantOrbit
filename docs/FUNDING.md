@@ -1,41 +1,46 @@
-# Funding catalogue — GrantOrbit 0.5
+# Funding catalogue — GrantOrbit 0.5.1
 
 The existing grant libraries, projects, document editors, privacy settings and advisor remain available. **Discover Funding** adds a separate public funding catalogue. It does not import proposal documents, API keys or researcher profiles into a shared service. No hosted database or paid API account is provisioned.
 
 ## Working coverage
 
-As verified on **7 December 2026**, the enabled Grants.gov connector retrieved **1,345 unique opportunities**, representing **151 distinct funder labels**. These are US federal portal records, including agencies and overseas missions; they do not represent 151 independently verified connectors or worldwide applicant eligibility. Counts change with the source. Two obvious source test records were excluded from the 1,347 search hits.
+As verified on **7 December 2026**, the expanded collectors retained **5,658 records**: **3,734 Grants.gov** and **1,924 EU topics**. **4,246** records had a documented 2026 opening or deadline date, including **1,746 closed** and **1,530 archived** records before dynamic expiry calculation. Counts describe a verification snapshot and change with source data.
 
 | Source / connector | Current state | Evidence / limitation |
 |---|---|---|
-| Grants.gov `search2` API | Enabled, live tested | Keyless POST, paginated posted and forecasted search. All pages validate before ingestion. |
-| Grants.gov `fetchOpportunity` API | Enabled, live tested | At most 25 detail requests per sync; oldest checked records rotate first. Descriptions and applicant categories are partial evidence, not the complete call rules. First enrichment run checked 25 notices, 17 with descriptions/categories. |
-| Grants.gov RSS | Parser tested; collection disabled | The documented feed returned HTML on 7 December. HTML is rejected, not parsed as funding data. |
-| European Commission Funding & Tenders | Registry entry, disabled | Official API documentation found. Two small multipart probes returned HTTP 500. No EU grants ingested or coverage claimed. |
-| UKRI RSS | Registry entry, disabled | Published copyright/reuse terms include noncommercial restrictions. Commercial redistribution permission is unresolved. |
-| 23 national funder directory candidates | Disabled | Homepages and countries are directory hints, not verified integrations. Endpoint, current URL, automated access, terms and schema need review. |
-| Permitted website collection | Tested connector framework; no active source | A reviewed source needs explicit CSS selectors, HTTPS endpoint, licence/access reference, and `review: verified`. Conservative robots handling blocks any non-empty `Disallow` and any unsuccessful robots fetch. No login, paywall, CAPTCHA or robots bypass. |
+| Grants.gov `search2` API | Enabled, full all-status scan tested | Walks all status pages and retains open/forecasted calls plus current-year dated closed/archived calls. Public API ignored unsupported calendar filter parameters, so those are not used. |
+| Grants.gov `fetchOpportunity` API | Enabled | At most 25 detail checks per sync; applicant categories are partial evidence, not full rules. |
+| EU Funding & Tenders API | Enabled, complete scoped sync tested | Correctly typed multipart JSON; collects open/upcoming topics and closed topics with current-year opening or cutoff dates. Deduplicates topic identifiers across index documents and query scopes. Metadata only; third-party call documents and inferred applicant countries are not copied. |
+| Grants.gov RSS | Disabled | Documented feed returned HTML. |
+| UKRI / Japan JSPS / South Africa NRF | Disabled | Published reuse terms or permission requirements remain unresolved. |
+| Australia GrantConnect RSS | Disabled | Probe returned HTTP 403. No access bypass attempted. |
+| India DST | Directory only | Attributed reuse and robots access are permitted; a reliable published-call adapter for the client-rendered site has not been verified. |
+| Other directory candidates | Disabled | Endpoints, permitted access, terms and schema need review. |
 
-There are **27 registry entries**. Exactly **one source connector is enabled**. The registry includes Europe, North America, South America, Africa, Asia and Oceania; this is a roadmap, not a complete global database.
+There are **28 source registry entries and 2 active collectors**. Geographic filters include **250 countries and territories** (249 ISO entries plus GeoNames XK), all seven continents, and a separate EU programme-origin grouping. Countries with no records remain visible as coverage gaps. **This is not a complete worldwide funding database.** No active domestic collector is claimed for Africa, Asia, Oceania or South America. EU programmes are not automatically assigned to every member state or eligible applicant country. Official country-directory sources remain accessible where registered.
 
 Official references:
 
 - [Grants.gov search2](https://www.grants.gov/api/common/search2) and [fetchOpportunity](https://www.grants.gov/api/common/fetchopportunity).
 - [Grants.gov API terms](https://www.grants.gov/api/terms-conditions) and [RSS documentation](https://www.grants.gov/connect/rss-feeds).
 - [European Commission API documentation](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/support/apis).
+- [GeoNames country data](https://download.geonames.org/export/dump/countryInfo.txt), [licence and continent definitions](https://download.geonames.org/export/dump/readme.txt).
+- [European Commission reuse notice](https://commission.europa.eu/legal-notice_en).
 - [UKRI terms](https://www.ukri.org/who-we-are/terms-of-use/).
 
 This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.
 
 ## Search, classification and data quality
 
-- A Rust-owned `funding.db` SQLite catalogue is separate from the existing `grantorbit.db`. Search is local, with funder country, derived status, inferred discipline and potential profile-match filters. The interface pages results in groups of 30.
+- The default call-year filter uses the current local calendar year, includes closed/archived/expired records, and matches a documented opening or any deadline/cutoff date. Fetch timestamps, source update timestamps and year mentions in titles/descriptions never establish a call year. The current-year option rolls forward automatically; other years cover collected data only, not a complete historical archive.
+- A Rust-owned `funding.db` SQLite catalogue is separate from the existing `grantorbit.db`. Search is local, with call year, funder/programme origin, continent, derived status, inferred discipline and potential profile-match filters. The interface pages results in groups of 30.
 - Canonical official HTTPS URLs are hashed for stable IDs. URL fragments and `utm_` tracking parameters are removed; meaningful query parameters remain. Duplicate URLs are updated. Different calls with similar titles remain distinct; fuzzy title merging is intentionally absent.
 - Each record retains official source ID, external identifier, original title, source link, original-language text, listing fetch timestamp and optional detail fetch timestamp. “Fetched” does not mean independently verified funding availability.
 - Source metadata is preserved. Classification and normalized status are derived fields. Multilingual keyword rules cover a small English/German/French/Spanish vocabulary; these are hints, not authoritative research classifications.
+- All EU multi-stage cutoff dates are retained. The next known cutoff is displayed; after it passes, the next future cutoff is selected at read time. A call is not expired until every known cutoff has passed, unless the publisher explicitly marks it closed.
 - Search2 currently supplies English metadata. RSS/web records use `und` unless the connector establishes language. Original source text is retained. The Copilot can produce an explicitly unofficial translation into a requested language, using the configured model. There is no automatic cloud translation or paid classification pipeline.
 - Past known deadlines become `expired` at read time. Date-only deadlines remain open throughout the stated date in UTC; a source-specific cutoff/timezone may differ. No deadline is invented when the field is absent.
-- A record absent from a **complete successful** open/forecasted Grants.gov listing becomes `unlisted`. That means no longer in that listing, not confirmed withdrawal. Failed or incomplete batches retain the previous catalogue. RSS/web absence never closes an opportunity.
+- An open/upcoming record absent from a **complete successful** Grants.gov collection becomes `unlisted`. That means no longer in that collection, not confirmed withdrawal. Previously closed/archived records retain their historical status. Failed or incomplete batches retain the previous catalogue. RSS/web absence never closes an opportunity.
 - Some source records have old titles, forecast dates, placeholder future deadlines or incomplete fields. They remain source-attributed; users must verify the official notice. The app does not infer a new deadline from a title or silently change the publisher's date.
 - Requests have timeouts, disabled HTTP redirects, a response size limit, a pagination cap and pacing. Repeated page identifiers, schema errors, malformed non-empty dates, external-domain opportunity URLs, DTDs and HTML returned as RSS are rejected. There is no arbitrary URL-fetch UI.
 
@@ -62,7 +67,7 @@ cargo test --locked --manifest-path funding-core/Cargo.toml
 cargo run --locked --manifest-path funding-core/Cargo.toml -- /tmp/funding.db /tmp/catalogue.json
 ```
 
-The CLI refuses to publish a snapshot when any enabled source fails. The SQLite database retains diagnostics. `catalogue.json` exports public opportunities only, never profile preferences, alerts or AI keys.
+The CLI refuses to publish a snapshot when any enabled source fails. Collection has a 15-minute overall limit; successful per-source data and diagnostics may remain local, but a failed run does not replace the published snapshot. To retry a single approved source, append its ID, for example `eu-sedia`, after the output path. The SQLite database retains diagnostics. `catalogue.json` exports public opportunities only, never profile preferences, alerts or AI keys.
 
 ## Copilot and secrets
 

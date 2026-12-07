@@ -9,7 +9,7 @@
     "enabled": true,
     "review": "verified",
     "terms": "https://www.grants.gov/api/terms-conditions",
-    "notes": "POST search2 live-tested 2026-12-07. Paginated posted and forecasted search metadata; up to 25 detail records enriched per run. Applicant categories are partial eligibility evidence, not full rules. Award amounts are not ingested; source details remain authoritative."
+    "notes": "All-status search is paginated; retains open/forecasted calls and closed/archived calls with a current-year opening or deadline. Up to 25 full detail checks per run. Date and funder country do not certify eligibility."
   },
   {
     "id": "grants-gov-rss",
@@ -42,10 +42,10 @@
     "homepage": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/",
     "endpoint": "https://api.tech.ec.europa.eu/search-api/prod/rest/search?apiKey=SEDIA",
     "method": "api",
-    "enabled": false,
-    "review": "pending",
-    "terms": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/support/apis",
-    "notes": "Official public API identified. Two small multipart POST probes returned HTTP 500 on 2026-12-07. Schema, status/date mapping and reuse review remain required before activation."
+    "enabled": true,
+    "review": "verified",
+    "terms": "https://commission.europa.eu/legal-notice_en",
+    "notes": "Official public API live-tested 2026-12-07 using typed JSON multipart parts. Collects open/upcoming topics and closed topics with current-year opening or cutoff dates. Metadata only; original terms and eligibility stay on the official topic. EU is the programme origin, not applicant eligibility."
   },
   {
     "id": "dfg",
@@ -225,7 +225,7 @@
     "enabled": false,
     "review": "pending",
     "terms": "",
-    "notes": "Directory candidate only. Current official URL, automated access, robots rules, licence and extraction schema must be reviewed. No opportunities collected."
+    "notes": "Directory candidate. Official GrantConnect RSS probe returned HTTP 403 on 2026-12-07. No bypass attempted; no Australian calls are collected."
   },
   {
     "id": "anrf",
@@ -247,9 +247,9 @@
     "endpoint": null,
     "method": "web",
     "enabled": false,
-    "review": "pending",
-    "terms": "",
-    "notes": "Directory candidate only. Current official URL, automated access, robots rules, licence and extraction schema must be reviewed. No opportunities collected."
+    "review": "permission_required",
+    "terms": "https://www.jsps.go.jp/english/e-sitepolicy/index.html",
+    "notes": "Site policy asks users to notify JSPS before reusing website information. Automated collection and redistribution permission unresolved; disabled."
   },
   {
     "id": "nrf-sg",
@@ -307,9 +307,9 @@
     "endpoint": null,
     "method": "web",
     "enabled": false,
-    "review": "pending",
-    "terms": "",
-    "notes": "Directory candidate only. Current official URL, automated access, robots rules, licence and extraction schema must be reviewed. No opportunities collected."
+    "review": "permission_required",
+    "terms": "https://www.nrf.ac.za/privacy-policy/",
+    "notes": "Published terms restrict reuse and redistribution to personal non-commercial use without prior written consent. Collection remains disabled."
   },
   {
     "id": "hrc",
@@ -322,5 +322,17 @@
     "review": "pending",
     "terms": "",
     "notes": "Directory candidate only. Current official URL, automated access, robots rules, licence and extraction schema must be reviewed. No opportunities collected."
+  },
+  {
+    "id": "dst-in",
+    "name": "Department of Science and Technology (India)",
+    "country": "IN",
+    "homepage": "https://www.dst.gov.in",
+    "endpoint": null,
+    "method": "web",
+    "enabled": false,
+    "review": "pending",
+    "terms": "https://dst.gov.in/copyright-policy",
+    "notes": "Official copyright policy permits attributed reproduction and robots allows access. Current website is client-rendered; a reliable published-call data adapter has not been verified. Directory link only."
   }
 ]
