@@ -32,6 +32,9 @@ impl Database {
         if version < 4 {
             connection.execute_batch(include_str!("../migrations/0004_office.sql"))?;
         }
+        if version < 5 {
+            connection.execute_batch(include_str!("../migrations/0005_project_funding.sql"))?;
+        }
         Ok(Self(Mutex::new(connection)))
     }
 
@@ -140,7 +143,7 @@ mod tests {
                 connection
                     .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                     .unwrap(),
-                4
+                5
             );
             assert_eq!(
                 connection

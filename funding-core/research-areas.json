@@ -1,0 +1,2194 @@
+{
+  "version": 1,
+  "description": "GrantOrbit practical research taxonomy; broad coverage of the six OECD FORD domains, with additional specialties and cross-cutting subjects. This is not an official OECD classification or an exhaustive ontology.",
+  "groups": [
+    {
+      "id": "life-sciences",
+      "label": "Life sciences",
+      "aliases": [],
+      "terms": [
+        "life science",
+        "life sciences",
+        "biology",
+        "biological sciences",
+        "biomedical",
+        "biologie",
+        "biología",
+        "sciences de la vie"
+      ],
+      "children": [
+        {
+          "id": "molecular-biology",
+          "label": "Molecular biology",
+          "terms": [
+            "molecular biology",
+            "molecular mechanisms",
+            "biologie moléculaire"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "cell-biology",
+          "label": "Cell biology",
+          "terms": [
+            "cell biology",
+            "cellular biology",
+            "cell signalling",
+            "cell signaling"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "biochemistry",
+          "label": "Biochemistry",
+          "terms": [
+            "biochemistry",
+            "biochemical",
+            "biochimie",
+            "biochemie"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "genetics",
+          "label": "Genetics & genomics",
+          "terms": [
+            "genetics",
+            "genomics",
+            "genomic",
+            "genome",
+            "gene editing",
+            "crispr",
+            "génétique"
+          ],
+          "aliases": [
+            "Genetics",
+            "Genomics"
+          ]
+        },
+        {
+          "id": "proteomics",
+          "label": "Proteomics & metabolomics",
+          "terms": [
+            "proteomics",
+            "proteomic",
+            "metabolomics",
+            "metabolomic"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "bioinformatics",
+          "label": "Bioinformatics & computational biology",
+          "terms": [
+            "bioinformatics",
+            "computational biology",
+            "biological data"
+          ],
+          "aliases": [
+            "Bioinformatics"
+          ]
+        },
+        {
+          "id": "microbiology",
+          "label": "Microbiology",
+          "terms": [
+            "microbiology",
+            "microbial",
+            "microorganisms",
+            "microbiome"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "virology",
+          "label": "Virology",
+          "terms": [
+            "virology",
+            "viral",
+            "virus",
+            "viruses"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "immunology",
+          "label": "Immunology",
+          "terms": [
+            "immunology",
+            "immunological",
+            "immune",
+            "immunotherapy"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "neuroscience",
+          "label": "Neuroscience",
+          "terms": [
+            "neuroscience",
+            "neural circuits",
+            "neurobiology",
+            "brain",
+            "neurosciences"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "structural-biology",
+          "label": "Structural biology & biophysics",
+          "terms": [
+            "structural biology",
+            "biophysics",
+            "cryo em",
+            "protein structure"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "systems-biology",
+          "label": "Systems biology",
+          "terms": [
+            "systems biology",
+            "biological networks"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "synthetic-biology",
+          "label": "Synthetic biology",
+          "terms": [
+            "synthetic biology",
+            "engineered organisms"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "biotechnology",
+          "label": "Biotechnology",
+          "terms": [
+            "biotechnology",
+            "biotechnologies",
+            "biotechnologie"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "stem-cells",
+          "label": "Stem cells & regenerative biology",
+          "terms": [
+            "stem cell",
+            "stem cells",
+            "regenerative biology",
+            "organoids"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "reproduction-development",
+          "label": "Developmental & reproductive biology",
+          "terms": [
+            "developmental biology",
+            "reproductive biology",
+            "embryology"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "plant-biology",
+          "label": "Plant biology & botany",
+          "terms": [
+            "plant biology",
+            "botany",
+            "botanical",
+            "photosynthesis"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "zoology",
+          "label": "Zoology & animal biology",
+          "terms": [
+            "zoology",
+            "animal biology",
+            "animal behaviour",
+            "animal behavior"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "marine-biology",
+          "label": "Marine biology",
+          "terms": [
+            "marine biology",
+            "marine organisms",
+            "coral reefs"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "evolution",
+          "label": "Evolutionary biology",
+          "terms": [
+            "evolutionary biology",
+            "evolutionary genetics",
+            "phylogenetics"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "label": "Physics & astronomy",
+      "aliases": [
+        "Physical sciences"
+      ],
+      "terms": [
+        "physics",
+        "physical sciences",
+        "physik",
+        "physique",
+        "física",
+        "biophysics",
+        "quantum"
+      ],
+      "children": [
+        {
+          "id": "quantum-physics",
+          "label": "Quantum physics",
+          "terms": [
+            "quantum physics",
+            "quantum mechanics",
+            "quantum science",
+            "quantum technologies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "particle-physics",
+          "label": "Particle & high-energy physics",
+          "terms": [
+            "particle physics",
+            "high energy physics",
+            "standard model",
+            "particle accelerator"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "nuclear-physics",
+          "label": "Nuclear physics",
+          "terms": [
+            "nuclear physics",
+            "nuclear reactions",
+            "nuclear structure"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "atomic-physics",
+          "label": "Atomic & molecular physics",
+          "terms": [
+            "atomic physics",
+            "molecular physics",
+            "atomic spectroscopy"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "condensed-matter",
+          "label": "Condensed matter & solid-state physics",
+          "terms": [
+            "condensed matter",
+            "solid state physics",
+            "superconductivity",
+            "superconducting"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "optics-photonics",
+          "label": "Optics & photonics",
+          "terms": [
+            "optics",
+            "photonics",
+            "optical physics",
+            "laser",
+            "lasers"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "plasma-physics",
+          "label": "Plasma physics",
+          "terms": [
+            "plasma physics",
+            "fusion plasma"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "astrophysics",
+          "label": "Astronomy & astrophysics",
+          "terms": [
+            "astronomy",
+            "astrophysics",
+            "astronomical",
+            "astrophysical"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "cosmology",
+          "label": "Cosmology",
+          "terms": [
+            "cosmology",
+            "cosmological",
+            "dark matter",
+            "dark energy"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "gravitation",
+          "label": "Gravitation & relativity",
+          "terms": [
+            "gravitational",
+            "gravitation",
+            "general relativity",
+            "gravitational waves"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "space-science",
+          "label": "Space & planetary science",
+          "terms": [
+            "space science",
+            "planetary science",
+            "heliophysics",
+            "solar system"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "acoustics",
+          "label": "Acoustics & wave physics",
+          "terms": [
+            "acoustics",
+            "acoustic",
+            "wave physics"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "chemistry",
+      "label": "Chemistry & materials",
+      "aliases": [],
+      "terms": [
+        "chemistry",
+        "chemical sciences",
+        "chemie",
+        "chimie",
+        "química",
+        "materials science"
+      ],
+      "children": [
+        {
+          "id": "organic-chemistry",
+          "label": "Organic chemistry",
+          "terms": [
+            "organic chemistry",
+            "organic synthesis"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "inorganic-chemistry",
+          "label": "Inorganic chemistry",
+          "terms": [
+            "inorganic chemistry",
+            "coordination chemistry"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "physical-chemistry",
+          "label": "Physical chemistry",
+          "terms": [
+            "physical chemistry",
+            "chemical dynamics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "analytical-chemistry",
+          "label": "Analytical chemistry",
+          "terms": [
+            "analytical chemistry",
+            "chemical analysis",
+            "mass spectrometry"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "computational-chemistry",
+          "label": "Computational & theoretical chemistry",
+          "terms": [
+            "computational chemistry",
+            "theoretical chemistry",
+            "quantum chemistry"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "catalysis",
+          "label": "Catalysis",
+          "terms": [
+            "catalysis",
+            "catalytic",
+            "catalyst",
+            "catalysts"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "electrochemistry",
+          "label": "Electrochemistry",
+          "terms": [
+            "electrochemistry",
+            "electrochemical"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "polymers",
+          "label": "Polymer science",
+          "terms": [
+            "polymer",
+            "polymers",
+            "macromolecular"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "materials-science",
+          "label": "Materials science",
+          "terms": [
+            "materials science",
+            "advanced materials",
+            "functional materials",
+            "new materials"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "nanomaterials",
+          "label": "Nanomaterials",
+          "terms": [
+            "nanomaterials",
+            "nanoparticles",
+            "nanostructures"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "surface-science",
+          "label": "Surface science & interfaces",
+          "terms": [
+            "surface science",
+            "surface chemistry",
+            "interfaces",
+            "thin films"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "green-chemistry",
+          "label": "Green & sustainable chemistry",
+          "terms": [
+            "green chemistry",
+            "sustainable chemistry",
+            "chemical recycling"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "mathematics",
+      "label": "Mathematics & statistics",
+      "aliases": [],
+      "terms": [
+        "mathematics",
+        "mathematical",
+        "statistics",
+        "statistical",
+        "mathématiques",
+        "mathematik",
+        "matemáticas"
+      ],
+      "children": [
+        {
+          "id": "pure-mathematics",
+          "label": "Pure mathematics",
+          "terms": [
+            "pure mathematics",
+            "number theory",
+            "algebra",
+            "topology",
+            "geometry"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "applied-mathematics",
+          "label": "Applied mathematics",
+          "terms": [
+            "applied mathematics",
+            "differential equations",
+            "numerical analysis"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "probability",
+          "label": "Probability & stochastic processes",
+          "terms": [
+            "probability",
+            "stochastic",
+            "random processes"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "statistics",
+          "label": "Statistics & biostatistics",
+          "terms": [
+            "statistics",
+            "statistical",
+            "biostatistics",
+            "biostatistical"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "optimisation",
+          "label": "Optimisation & operations research",
+          "terms": [
+            "optimisation",
+            "optimization",
+            "operations research",
+            "operational research"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "mathematical-modelling",
+          "label": "Mathematical modelling",
+          "terms": [
+            "mathematical modelling",
+            "mathematical modeling",
+            "mathematical models"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "computational-mathematics",
+          "label": "Computational mathematics",
+          "terms": [
+            "computational mathematics",
+            "scientific computing",
+            "numerical methods"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "logic-foundations",
+          "label": "Logic & foundations",
+          "terms": [
+            "mathematical logic",
+            "set theory",
+            "proof theory"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "information-theory",
+          "label": "Information theory",
+          "terms": [
+            "information theory",
+            "coding theory",
+            "signal information"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "computing-ai",
+      "label": "Computing & AI",
+      "aliases": [
+        "Computer and information sciences",
+        "AI",
+        "Computer science"
+      ],
+      "terms": [
+        "computer science",
+        "computer sciences",
+        "computing",
+        "informatics",
+        "information sciences",
+        "artificial intelligence",
+        "machine learning",
+        "ai",
+        "informatique",
+        "informatik",
+        "inteligencia artificial",
+        "künstliche intelligenz",
+        "intelligence artificielle"
+      ],
+      "children": [
+        {
+          "id": "artificial-intelligence",
+          "label": "Artificial intelligence (AI)",
+          "terms": [
+            "artificial intelligence",
+            "ai",
+            "inteligencia artificial",
+            "künstliche intelligenz",
+            "intelligence artificielle"
+          ],
+          "aliases": [
+            "AI"
+          ]
+        },
+        {
+          "id": "machine-learning",
+          "label": "Machine learning",
+          "terms": [
+            "machine learning",
+            "reinforcement learning",
+            "federated learning"
+          ],
+          "aliases": [
+            "ML"
+          ],
+          "broader": [
+            "artificial-intelligence"
+          ]
+        },
+        {
+          "id": "deep-learning",
+          "label": "Deep learning & neural networks",
+          "terms": [
+            "deep learning",
+            "neural network",
+            "neural networks"
+          ],
+          "aliases": [],
+          "broader": [
+            "machine-learning"
+          ]
+        },
+        {
+          "id": "llm-generative-ai",
+          "label": "Generative AI & large language models",
+          "terms": [
+            "generative ai",
+            "large language model",
+            "large language models",
+            "llm",
+            "llms",
+            "foundation model",
+            "foundation models"
+          ],
+          "aliases": [
+            "LLMs",
+            "GenAI"
+          ],
+          "broader": [
+            "machine-learning"
+          ]
+        },
+        {
+          "id": "natural-language",
+          "label": "Natural language processing",
+          "terms": [
+            "natural language processing",
+            "nlp",
+            "computational linguistics",
+            "speech recognition"
+          ],
+          "aliases": [
+            "NLP"
+          ],
+          "broader": [
+            "artificial-intelligence"
+          ]
+        },
+        {
+          "id": "computer-vision",
+          "label": "Computer vision",
+          "terms": [
+            "computer vision",
+            "image recognition",
+            "visual recognition"
+          ],
+          "aliases": [],
+          "broader": [
+            "artificial-intelligence"
+          ]
+        },
+        {
+          "id": "robotics",
+          "label": "Robotics & autonomous systems",
+          "terms": [
+            "robotics",
+            "robotic",
+            "autonomous systems",
+            "autonomous robots"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "data-science",
+          "label": "Data science & big data",
+          "terms": [
+            "data science",
+            "data analytics",
+            "big data",
+            "data mining"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "cybersecurity",
+          "label": "Cybersecurity & privacy",
+          "terms": [
+            "cybersecurity",
+            "cyber security",
+            "information security",
+            "data privacy",
+            "computer security"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "cryptography",
+          "label": "Cryptography",
+          "terms": [
+            "cryptography",
+            "cryptographic",
+            "post quantum cryptography"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "software-engineering",
+          "label": "Software engineering",
+          "terms": [
+            "software engineering",
+            "software development",
+            "programming languages",
+            "formal verification"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "distributed-computing",
+          "label": "Distributed & cloud computing",
+          "terms": [
+            "distributed computing",
+            "cloud computing",
+            "edge computing",
+            "distributed systems"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "hpc",
+          "label": "High-performance computing",
+          "terms": [
+            "high performance computing",
+            "supercomputing",
+            "hpc"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "quantum-computing",
+          "label": "Quantum computing",
+          "terms": [
+            "quantum computing",
+            "quantum computation",
+            "quantum algorithms"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "human-computer",
+          "label": "Human-computer interaction",
+          "terms": [
+            "human computer interaction",
+            "human machine interaction",
+            "hci"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "networks",
+          "label": "Computer networks & internet",
+          "terms": [
+            "computer networks",
+            "network protocols",
+            "internet of things",
+            "iot"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "information-systems",
+          "label": "Information systems & databases",
+          "terms": [
+            "information systems",
+            "database systems",
+            "databases",
+            "knowledge graphs"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "trustworthy-ai",
+          "label": "AI safety, explainability & ethics",
+          "terms": [
+            "ai safety",
+            "trustworthy ai",
+            "explainable ai",
+            "responsible ai",
+            "ai ethics"
+          ],
+          "aliases": [],
+          "broader": [
+            "artificial-intelligence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering & technology",
+      "aliases": [
+        "Engineering"
+      ],
+      "terms": [
+        "engineering",
+        "technology development",
+        "ingenieur",
+        "ingénierie",
+        "ingeniería"
+      ],
+      "children": [
+        {
+          "id": "mechanical-engineering",
+          "label": "Mechanical engineering",
+          "terms": [
+            "mechanical engineering",
+            "mechanics",
+            "fluid mechanics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "civil-engineering",
+          "label": "Civil & structural engineering",
+          "terms": [
+            "civil engineering",
+            "structural engineering",
+            "construction engineering"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "geotechnical-engineering",
+          "label": "Geotechnical engineering",
+          "terms": [
+            "geotechnical",
+            "soil mechanics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "electrical-engineering",
+          "label": "Electrical engineering",
+          "terms": [
+            "electrical engineering",
+            "power electronics",
+            "electrical systems"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "electronics",
+          "label": "Electronics & semiconductors",
+          "terms": [
+            "electronics",
+            "electronic engineering",
+            "semiconductor",
+            "semiconductors",
+            "microelectronics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "communications",
+          "label": "Communications & telecommunications",
+          "terms": [
+            "telecommunications",
+            "wireless",
+            "communications engineering",
+            "5g",
+            "6g"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "chemical-engineering",
+          "label": "Chemical & process engineering",
+          "terms": [
+            "chemical engineering",
+            "process engineering",
+            "process intensification"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "biomedical-engineering",
+          "label": "Biomedical & medical engineering",
+          "terms": [
+            "biomedical engineering",
+            "medical engineering",
+            "bioengineering"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "industrial-biotechnology",
+          "label": "Industrial biotechnology",
+          "terms": [
+            "industrial biotechnology",
+            "bioprocessing",
+            "biomanufacturing"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "environmental-engineering",
+          "label": "Environmental engineering & biotechnology",
+          "terms": [
+            "environmental engineering",
+            "environmental biotechnology",
+            "wastewater treatment"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "manufacturing",
+          "label": "Manufacturing & industrial engineering",
+          "terms": [
+            "manufacturing",
+            "industrial engineering",
+            "additive manufacturing",
+            "3d printing"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "nanotechnology",
+          "label": "Nanotechnology",
+          "terms": [
+            "nanotechnology",
+            "nanotechnologies",
+            "nano engineering"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "control-systems",
+          "label": "Control & automation",
+          "terms": [
+            "control systems",
+            "control theory",
+            "automation"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "sensors-instrumentation",
+          "label": "Sensors & instrumentation",
+          "terms": [
+            "sensors",
+            "sensing technology",
+            "instrumentation",
+            "measurement technology"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "aerospace",
+          "label": "Aerospace engineering",
+          "terms": [
+            "aerospace",
+            "aeronautics",
+            "aviation engineering",
+            "satellite engineering"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "marine-engineering",
+          "label": "Marine & offshore engineering",
+          "terms": [
+            "marine engineering",
+            "offshore engineering",
+            "naval architecture"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "reliability",
+          "label": "Reliability, safety & systems engineering",
+          "terms": [
+            "systems engineering",
+            "reliability engineering",
+            "safety engineering"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "environment",
+      "label": "Earth & environmental sciences",
+      "aliases": [
+        "Environment"
+      ],
+      "terms": [
+        "environment",
+        "environmental",
+        "earth science",
+        "earth sciences",
+        "climate",
+        "climat",
+        "umwelt",
+        "medio ambiente",
+        "ecology",
+        "biodiversity"
+      ],
+      "children": [
+        {
+          "id": "climate",
+          "label": "Climate science & climate change",
+          "terms": [
+            "climate",
+            "climate change",
+            "climat",
+            "global warming"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "geology",
+          "label": "Geology & geochemistry",
+          "terms": [
+            "geology",
+            "geological",
+            "geochemistry",
+            "geochemical"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "geophysics",
+          "label": "Geophysics & seismology",
+          "terms": [
+            "geophysics",
+            "seismology",
+            "earthquakes"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "atmosphere",
+          "label": "Atmospheric science & meteorology",
+          "terms": [
+            "atmospheric science",
+            "meteorology",
+            "weather",
+            "atmospheric chemistry"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "oceanography",
+          "label": "Oceanography",
+          "terms": [
+            "oceanography",
+            "ocean science",
+            "ocean sciences"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "hydrology",
+          "label": "Hydrology & water",
+          "terms": [
+            "hydrology",
+            "water resources",
+            "freshwater",
+            "groundwater"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "biodiversity",
+          "label": "Biodiversity & conservation",
+          "terms": [
+            "biodiversity",
+            "conservation biology",
+            "species conservation"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "ecology",
+          "label": "Ecology & ecosystems",
+          "terms": [
+            "ecology",
+            "ecological",
+            "ecosystem",
+            "ecosystems"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "earth-observation",
+          "label": "Earth observation & remote sensing",
+          "terms": [
+            "earth observation",
+            "remote sensing",
+            "geospatial"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "pollution",
+          "label": "Pollution & environmental health",
+          "terms": [
+            "pollution",
+            "air quality",
+            "environmental health",
+            "contaminants"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "sustainability",
+          "label": "Sustainability & circular economy",
+          "terms": [
+            "sustainability",
+            "sustainable development",
+            "circular economy"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "natural-hazards",
+          "label": "Natural hazards & disaster resilience",
+          "terms": [
+            "natural hazards",
+            "disaster resilience",
+            "floods",
+            "wildfire",
+            "wildfires"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "polar-research",
+          "label": "Polar & cryosphere research",
+          "terms": [
+            "polar research",
+            "cryosphere",
+            "arctic",
+            "antarctic",
+            "glaciology"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "resource-management",
+          "label": "Natural resource management",
+          "terms": [
+            "natural resource management",
+            "land use",
+            "resource management"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "energy-transport",
+      "label": "Energy & transport",
+      "aliases": [],
+      "terms": [
+        "energy research",
+        "energy transition",
+        "transport research",
+        "transportation research"
+      ],
+      "children": [
+        {
+          "id": "renewable-energy",
+          "label": "Renewable energy",
+          "terms": [
+            "renewable energy",
+            "renewables"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "solar-energy",
+          "label": "Solar energy",
+          "terms": [
+            "solar energy",
+            "photovoltaic",
+            "photovoltaics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "wind-energy",
+          "label": "Wind energy",
+          "terms": [
+            "wind energy",
+            "wind power",
+            "wind turbines"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "bioenergy",
+          "label": "Bioenergy & biofuels",
+          "terms": [
+            "bioenergy",
+            "biofuel",
+            "biofuels"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "hydrogen",
+          "label": "Hydrogen & fuel cells",
+          "terms": [
+            "hydrogen",
+            "fuel cell",
+            "fuel cells"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "batteries",
+          "label": "Batteries & energy storage",
+          "terms": [
+            "batteries",
+            "battery",
+            "energy storage"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "nuclear-energy",
+          "label": "Nuclear energy & fusion",
+          "terms": [
+            "nuclear energy",
+            "nuclear power",
+            "fusion energy",
+            "nuclear fusion"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "electricity-grids",
+          "label": "Electricity grids & energy systems",
+          "terms": [
+            "electricity grid",
+            "smart grid",
+            "smart grids",
+            "energy systems"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "energy-efficiency",
+          "label": "Energy efficiency & buildings",
+          "terms": [
+            "energy efficiency",
+            "building energy",
+            "low carbon buildings"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "sustainable-transport",
+          "label": "Sustainable transport & mobility",
+          "terms": [
+            "sustainable transport",
+            "sustainable mobility",
+            "electric vehicles",
+            "transport decarbonisation"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "transport-infrastructure",
+          "label": "Transport infrastructure & logistics",
+          "terms": [
+            "transport infrastructure",
+            "transportation infrastructure",
+            "logistics",
+            "rail transport"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "carbon-management",
+          "label": "Carbon capture & management",
+          "terms": [
+            "carbon capture",
+            "carbon removal",
+            "carbon sequestration"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "Medicine & health sciences",
+      "aliases": [
+        "Health",
+        "Medical sciences"
+      ],
+      "terms": [
+        "health",
+        "medical",
+        "medicine",
+        "clinical",
+        "biomedical",
+        "santé",
+        "gesundheit",
+        "salud",
+        "médecine"
+      ],
+      "children": [
+        {
+          "id": "clinical-medicine",
+          "label": "Clinical medicine & trials",
+          "terms": [
+            "clinical medicine",
+            "clinical research",
+            "clinical trial",
+            "clinical trials"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "oncology",
+          "label": "Cancer & oncology",
+          "terms": [
+            "cancer",
+            "cancers",
+            "oncology",
+            "tumour",
+            "tumor",
+            "tumours",
+            "tumors"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "cardiology",
+          "label": "Cardiovascular medicine",
+          "terms": [
+            "cardiovascular",
+            "cardiology",
+            "heart disease"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "neurology",
+          "label": "Neurology & neurodegeneration",
+          "terms": [
+            "neurology",
+            "neurological",
+            "neurodegenerative",
+            "alzheimer",
+            "parkinson"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "infectious-diseases",
+          "label": "Infectious diseases",
+          "terms": [
+            "infectious disease",
+            "infectious diseases",
+            "infection",
+            "infections",
+            "malaria",
+            "tuberculosis",
+            "hiv"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "vaccines",
+          "label": "Vaccines & vaccination",
+          "terms": [
+            "vaccine",
+            "vaccines",
+            "vaccination"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "public-health",
+          "label": "Public health & epidemiology",
+          "terms": [
+            "public health",
+            "epidemiology",
+            "epidemiological",
+            "population health"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "pharmacology",
+          "label": "Pharmacology & drug discovery",
+          "terms": [
+            "pharmacology",
+            "pharmacological",
+            "drug discovery",
+            "drug development",
+            "therapeutics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "mental-health",
+          "label": "Mental health & psychiatry",
+          "terms": [
+            "mental health",
+            "psychiatry",
+            "psychiatric",
+            "depression"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "ageing",
+          "label": "Ageing & gerontology",
+          "terms": [
+            "ageing",
+            "aging",
+            "gerontology",
+            "older adults"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "child-maternal-health",
+          "label": "Child, maternal & reproductive health",
+          "terms": [
+            "child health",
+            "maternal health",
+            "reproductive health",
+            "paediatrics",
+            "pediatrics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "rare-diseases",
+          "label": "Rare & genetic diseases",
+          "terms": [
+            "rare disease",
+            "rare diseases",
+            "genetic diseases"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "metabolic-diseases",
+          "label": "Metabolic disease & diabetes",
+          "terms": [
+            "diabetes",
+            "metabolic disease",
+            "obesity"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "regenerative-medicine",
+          "label": "Regenerative medicine",
+          "terms": [
+            "regenerative medicine",
+            "tissue engineering"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "medical-devices",
+          "label": "Medical devices & diagnostics",
+          "terms": [
+            "medical devices",
+            "diagnostic",
+            "diagnostics",
+            "diagnostic imaging"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "digital-health",
+          "label": "Digital health & medical AI",
+          "terms": [
+            "digital health",
+            "medical ai",
+            "health informatics",
+            "telemedicine"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "nursing",
+          "label": "Nursing & allied health",
+          "terms": [
+            "nursing",
+            "allied health",
+            "midwifery"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "rehabilitation",
+          "label": "Rehabilitation & disability",
+          "terms": [
+            "rehabilitation",
+            "physiotherapy",
+            "occupational therapy",
+            "disability"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "health-services",
+          "label": "Health services & health economics",
+          "terms": [
+            "health services",
+            "health systems",
+            "health economics",
+            "healthcare delivery"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "nutrition-health",
+          "label": "Human nutrition",
+          "terms": [
+            "human nutrition",
+            "nutritional science",
+            "dietary",
+            "malnutrition"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "agriculture",
+      "label": "Agriculture, food & veterinary sciences",
+      "aliases": [],
+      "terms": [
+        "agriculture",
+        "agricultural",
+        "veterinary",
+        "food science",
+        "agronomy",
+        "agronomie"
+      ],
+      "children": [
+        {
+          "id": "crop-science",
+          "label": "Crop science & agronomy",
+          "terms": [
+            "crop science",
+            "crop production",
+            "agronomy",
+            "agronomic"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "plant-breeding",
+          "label": "Plant breeding & agricultural biotechnology",
+          "terms": [
+            "plant breeding",
+            "agricultural biotechnology",
+            "crop genetics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "soil-science",
+          "label": "Soil science",
+          "terms": [
+            "soil science",
+            "soil fertility",
+            "soil health"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "food-science",
+          "label": "Food science & technology",
+          "terms": [
+            "food science",
+            "food technology",
+            "food processing"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "food-security",
+          "label": "Food security & food systems",
+          "terms": [
+            "food security",
+            "food systems",
+            "sustainable food"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "animal-science",
+          "label": "Animal & dairy science",
+          "terms": [
+            "animal science",
+            "dairy science",
+            "livestock",
+            "animal production"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "veterinary",
+          "label": "Veterinary medicine",
+          "terms": [
+            "veterinary",
+            "animal health"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "fisheries",
+          "label": "Fisheries & aquaculture",
+          "terms": [
+            "fisheries",
+            "fishery",
+            "aquaculture"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "forestry",
+          "label": "Forestry",
+          "terms": [
+            "forestry",
+            "forest management",
+            "silviculture"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "agritech",
+          "label": "Agricultural technology & precision farming",
+          "terms": [
+            "agritech",
+            "agricultural technology",
+            "precision agriculture",
+            "precision farming"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "agroecology",
+          "label": "Agroecology & sustainable farming",
+          "terms": [
+            "agroecology",
+            "sustainable agriculture",
+            "sustainable farming"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "plant-protection",
+          "label": "Plant protection & pest management",
+          "terms": [
+            "plant protection",
+            "pest management",
+            "crop disease"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "agricultural-economics",
+          "label": "Agricultural economics & rural development",
+          "terms": [
+            "agricultural economics",
+            "rural development"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "social-sciences",
+      "label": "Social sciences",
+      "aliases": [],
+      "terms": [
+        "social science",
+        "social sciences",
+        "social research",
+        "social",
+        "sozial",
+        "sciences sociales",
+        "ciencias sociales"
+      ],
+      "children": [
+        {
+          "id": "psychology",
+          "label": "Psychology & cognitive science",
+          "terms": [
+            "psychology",
+            "psychological",
+            "cognitive science",
+            "cognitive sciences"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "sociology",
+          "label": "Sociology",
+          "terms": [
+            "sociology",
+            "sociological"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "economics",
+          "label": "Economics & econometrics",
+          "terms": [
+            "economics",
+            "economic research",
+            "econometrics"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "finance",
+          "label": "Finance & accounting",
+          "terms": [
+            "finance",
+            "financial markets",
+            "accounting"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "business",
+          "label": "Business & management",
+          "terms": [
+            "business research",
+            "management research",
+            "organisational studies",
+            "organizational studies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "political-science",
+          "label": "Political science & governance",
+          "terms": [
+            "political science",
+            "governance",
+            "democracy"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "public-policy",
+          "label": "Public policy & administration",
+          "terms": [
+            "public policy",
+            "public administration",
+            "policy research"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "law",
+          "label": "Law & legal studies",
+          "terms": [
+            "legal studies",
+            "law research",
+            "legal research",
+            "justice"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "education",
+          "label": "Education & learning sciences",
+          "terms": [
+            "education",
+            "educational",
+            "learning sciences",
+            "pedagogy"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "human-geography",
+          "label": "Human geography & urban studies",
+          "terms": [
+            "human geography",
+            "urban studies",
+            "urban planning"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "communication",
+          "label": "Communication & media studies",
+          "terms": [
+            "communication studies",
+            "media studies",
+            "journalism"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "anthropology",
+          "label": "Anthropology",
+          "terms": [
+            "anthropology",
+            "anthropological",
+            "ethnography"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "demography",
+          "label": "Demography & migration",
+          "terms": [
+            "demography",
+            "demographic",
+            "migration",
+            "population studies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "development-studies",
+          "label": "Development studies & inequality",
+          "terms": [
+            "development studies",
+            "poverty",
+            "inequality",
+            "international development"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "gender-studies",
+          "label": "Gender & diversity studies",
+          "terms": [
+            "gender studies",
+            "gender equality",
+            "diversity studies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "security-studies",
+          "label": "Security, conflict & peace studies",
+          "terms": [
+            "security studies",
+            "conflict studies",
+            "peace studies",
+            "peacebuilding"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "humanities",
+      "label": "Humanities & arts",
+      "aliases": [],
+      "terms": [
+        "humanities",
+        "arts research",
+        "humanistic",
+        "sciences humaines",
+        "geisteswissenschaften",
+        "humanidades"
+      ],
+      "children": [
+        {
+          "id": "history",
+          "label": "History & history of science",
+          "terms": [
+            "history",
+            "historical research",
+            "history of science"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "archaeology",
+          "label": "Archaeology",
+          "terms": [
+            "archaeology",
+            "archaeological",
+            "archeology"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "linguistics",
+          "label": "Linguistics & languages",
+          "terms": [
+            "linguistics",
+            "linguistic",
+            "language research",
+            "language studies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "literature",
+          "label": "Literature & literary studies",
+          "terms": [
+            "literature",
+            "literary studies",
+            "literary research"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "philosophy",
+          "label": "Philosophy",
+          "terms": [
+            "philosophy",
+            "philosophical"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "ethics",
+          "label": "Ethics & bioethics",
+          "terms": [
+            "ethics",
+            "bioethics",
+            "ethical research"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "religion",
+          "label": "Religion & theology",
+          "terms": [
+            "religious studies",
+            "theology",
+            "religion"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "cultural-studies",
+          "label": "Cultural studies",
+          "terms": [
+            "cultural studies",
+            "cultural research"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "heritage",
+          "label": "Cultural heritage & museums",
+          "terms": [
+            "cultural heritage",
+            "heritage conservation",
+            "museum studies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "visual-arts",
+          "label": "Visual arts & art history",
+          "terms": [
+            "visual arts",
+            "fine arts",
+            "art history"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "performing-arts",
+          "label": "Performing arts & music",
+          "terms": [
+            "performing arts",
+            "music research",
+            "musicology",
+            "theatre research"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "design",
+          "label": "Design & architecture",
+          "terms": [
+            "design research",
+            "architecture",
+            "architectural"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "digital-humanities",
+          "label": "Digital humanities",
+          "terms": [
+            "digital humanities"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "interdisciplinary",
+      "label": "Interdisciplinary & research support",
+      "aliases": [],
+      "terms": [
+        "interdisciplinary",
+        "multidisciplinary",
+        "transdisciplinary",
+        "cross disciplinary"
+      ],
+      "children": [
+        {
+          "id": "interdisciplinary-research",
+          "label": "Interdisciplinary research",
+          "terms": [
+            "interdisciplinary",
+            "multidisciplinary",
+            "transdisciplinary"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "open-discipline",
+          "label": "Open-discipline calls",
+          "terms": [
+            "all disciplines",
+            "all research areas",
+            "any discipline",
+            "all scientific fields"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "research-infrastructure",
+          "label": "Research infrastructure & facilities",
+          "terms": [
+            "research infrastructure",
+            "research infrastructures",
+            "research facilities",
+            "scientific infrastructure"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "research-methods",
+          "label": "Research methods & reproducibility",
+          "terms": [
+            "research methods",
+            "research methodology",
+            "reproducibility",
+            "replication studies"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "open-science",
+          "label": "Open science & research data",
+          "terms": [
+            "open science",
+            "open research",
+            "research data",
+            "research integrity"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "science-policy",
+          "label": "Science policy & science communication",
+          "terms": [
+            "science policy",
+            "science communication",
+            "science education"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "innovation",
+          "label": "Innovation & knowledge transfer",
+          "terms": [
+            "innovation",
+            "knowledge transfer",
+            "technology transfer",
+            "commercialisation",
+            "commercialization"
+          ],
+          "aliases": []
+        },
+        {
+          "id": "international-collaboration",
+          "label": "International research collaboration",
+          "terms": [
+            "research collaboration",
+            "international scientific cooperation",
+            "international research cooperation"
+          ],
+          "aliases": []
+        }
+      ]
+    }
+  ]
+}

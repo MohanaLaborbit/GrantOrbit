@@ -2,6 +2,42 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.6.0 — Proposal Project Copilot
+
+Open a Proposal Project's **Copilot** tab to compare its proposal against explicitly linked grant calls and selected guideline libraries. Calls marked **Use in Copilot** in Discover Funding are saved and offered for project-specific linking. Ask about compliance, gaps or revisions; answers retain the exact proposal/guideline/public-call excerpts. Local Ollama and consent-controlled BYOK use existing settings. See [the workflow, source limits and verification](docs/RELEASE-0.6.0.md).
+
+## Version 0.5.5 — Open application calls
+
+Discover Funding now shows only source-listed **open calls**, with a remaining documented deadline by default, ordered by the next cutoff. Closed, expired, forecast and project-result records are excluded. Any call year is selected initially so older-year calls still accepting applications remain visible. Research/geographic filters, 1–12 month deadline windows and optional document upload remain available. See [the application-call rules and checks](docs/RELEASE-0.5.5.md).
+
+## Version 0.5.4 — Grant-call list available immediately
+
+The desktop app now includes the verified 7 December 2026 source catalogue: **5,658 calls**, including **4,246 dated 2026**. Missing records load locally without waiting for a network sync, while existing updates and imported calls are preserved. **Browse grant calls** is the default view; **Add a call document (optional)** expands alongside the list. Existing research, geographic and next-1–12-month filters remain available. See [the empty-catalogue fix and verification](docs/RELEASE-0.5.4.md).
+
+## Version 0.5.3 — Document call lookup and deadline windows
+
+Upload a call document to find its official online record, review the match, and remember it in Discover Funding for future source syncs. Grant Library call uploads open the same local preparation flow. Verified lookup supports Grants.gov and exact EU topic identifiers/full titles; other funders remain outside automatic import. Deadline filters cover the next **1–12 calendar months**, including multi-stage cutoffs and dates in the following year. This expands the local database without training an AI model or using paid services. See [workflow, safeguards and limits](docs/RELEASE-0.5.3.md).
+
+## Version 0.5.2 — Research-area discovery
+
+Discover Funding includes a searchable research-area picker with **13 broad areas and 184 specialties**, including life sciences, physics, AI, medicine, engineering, mathematics, environment, energy, agriculture, social sciences and humanities. Select multiple fields using any/all matching, or enter custom research keywords for specialties beyond the catalogue. Inferred labels refresh for existing calls without another sync. See [research filtering and verification](docs/RELEASE-0.5.2.md).
+
+## Version 0.5.1 — Current-year calls and worldwide browsing
+
+Discover Funding defaults to the current calendar year and includes closed and archived calls. A call matches through its documented opening or any cutoff date; unknown dates and years in prose do not establish its call year. Select a different year or all collected years when needed.
+
+Verified collection now includes the European Commission Funding & Tenders API alongside Grants.gov. Country and continent filters expose 250 countries and territories across all seven continents, with explicit record/source counts and coverage gaps. **Geographic browsing does not mean every opportunity worldwide has been collected.** See [0.5.1 changes and verification](docs/RELEASE-0.5.1.md).
+
+## Version 0.5.0 — Discover Funding
+
+- A separate searchable public funding catalogue and a global source registry with explicit verification/coverage states.
+- Live-tested Grants.gov API collection, bounded detail enrichment, URL deduplication, expiry, unlisted-call detection and monitored daily sync.
+- Research profiles, preliminary relevance/eligibility assistance, in-app alerts and database-grounded multilingual Copilot using existing Ollama/BYOK settings.
+- RSS and permitted-web connector tests, with unverified, broken or restricted sources disabled.
+- An opt-in GitHub daily catalogue workflow and an Xcode project that builds the existing Tauri macOS app.
+
+The initial 0.5.0 release collected Grants.gov only; 0.5.1 adds EU topics. The source registry remains a roadmap, not complete worldwide coverage. See [coverage, setup, privacy and limitations](docs/FUNDING.md) and [verification results](docs/VERIFICATION-0.5.md).
+
 ## Version 0.4.0 — Write, Sheets, and your own API
 
 - OpenAI Responses, Anthropic Messages, Gemini, and HTTPS OpenAI-compatible API generation, alongside automatic/manual Ollama selection. No automatic provider fallback.
