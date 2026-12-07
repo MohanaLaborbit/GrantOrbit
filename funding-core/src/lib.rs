@@ -1,6 +1,7 @@
 //! Public funding data only. This database never contains workspace documents or API keys.
 pub mod discovery;
 pub mod research;
+pub mod seed;
 use chrono::{Datelike, NaiveDate, Utc};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
@@ -103,6 +104,7 @@ pub struct Catalogue {
     pub alerts: Vec<Value>,
     pub matches: Vec<Match>,
     pub daily_sync: bool,
+    pub bundled_catalogue_at: Option<String>,
 }
 
 pub fn open(path: &Path) -> Result<Connection> {
@@ -231,6 +233,7 @@ pub fn catalogue(c: &Connection) -> Result<Catalogue> {
         alerts,
         matches,
         daily_sync: pref(c, "daily_sync") == "true",
+        bundled_catalogue_at: Some(pref(c, "bundled_catalogue_at")).filter(|v| !v.is_empty()),
     })
 }
 fn words(s: &str) -> Vec<String> {

@@ -1,6 +1,6 @@
 [package]
 name = "grantorbit"
-version = "0.5.3"
+version = "0.5.4"
 description = "Local-first AI grant advisor and management workbench"
 authors = ["GrantOrbit"]
 edition = "2021"

@@ -377,7 +377,7 @@ dependencies = [
 
 [[package]]
 name = "grantorbit-funding"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "chrono",
  "dom_query",

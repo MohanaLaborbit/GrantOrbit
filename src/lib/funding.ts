@@ -8,7 +8,7 @@ export interface Profile {country:string;keywords:string;careerStage:string}
 export interface FundingMatch {id:string;score:number;reasons:string[];uncertainties:string[]}
 export interface SyncRun {sourceId:string;startedAt:string;finishedAt:string;status:string;count:number;message:string}
 export interface FundingAlert {id:string;opportunityId:string;title:string;kind:string;createdAt:string;read:boolean}
-export interface Catalogue {sources:FundingSource[];opportunities:Opportunity[];profile:Profile;matches:FundingMatch[];runs:SyncRun[];alerts:FundingAlert[];dailySync:boolean}
+export interface Catalogue {bundledCatalogueAt?:string|null;sources:FundingSource[];opportunities:Opportunity[];profile:Profile;matches:FundingMatch[];runs:SyncRun[];alerts:FundingAlert[];dailySync:boolean}
 export interface CopilotAnswer {question:string;language:string;sourceExcerpts:string;answer:string;model:string;evidence:Opportunity[];generatedAt:string}
 export const fundingAttribution="This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.";
 export const fundingNative=()=>"__TAURI_INTERNALS__" in window;

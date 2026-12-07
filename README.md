@@ -2,6 +2,10 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.5.4 — Grant-call list available immediately
+
+The desktop app now includes the verified 7 December 2026 source catalogue: **5,658 calls**, including **4,246 dated 2026**. Missing records load locally without waiting for a network sync, while existing updates and imported calls are preserved. **Browse grant calls** is the default view; **Add a call document (optional)** expands alongside the list. Existing research, geographic and next-1–12-month filters remain available. See [the empty-catalogue fix and verification](docs/RELEASE-0.5.4.md).
+
 ## Version 0.5.3 — Document call lookup and deadline windows
 
 Upload a call document to find its official online record, review the match, and remember it in Discover Funding for future source syncs. Grant Library call uploads open the same local preparation flow. Verified lookup supports Grants.gov and exact EU topic identifiers/full titles; other funders remain outside automatic import. Deadline filters cover the next **1–12 calendar months**, including multi-stage cutoffs and dates in the following year. This expands the local database without training an AI model or using paid services. See [workflow, safeguards and limits](docs/RELEASE-0.5.3.md).

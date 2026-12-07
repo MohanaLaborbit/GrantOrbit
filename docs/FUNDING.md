@@ -1,6 +1,10 @@
-# Funding catalogue — GrantOrbit 0.5.3
+# Funding catalogue — GrantOrbit 0.5.4
 
 The existing grant libraries, projects, document editors, privacy settings and advisor remain available. **Discover Funding** adds a separate public funding catalogue. It does not import proposal documents, API keys or researcher profiles into a shared service. No hosted database or paid API account is provisioned.
+
+## Initial catalogue and browsing
+
+The desktop app bundles the verified 7 December 2026 snapshot and inserts missing public records when Discover Funding opens. This works offline and supplements existing imports without replacing newer local facts or preferences. The UI displays the snapshot date, preserves each record's fetched date and provides Sync official sources for updates. No successful live sync is claimed for bundled data. **Browse grant calls** remains the default; **Add a call document (optional)** adds a panel on the same page. See [the delivery fix](RELEASE-0.5.4.md).
 
 ## Working coverage
 
@@ -47,7 +51,7 @@ This product uses the Grants.gov API but is not endorsed or certified by the U.S
 
 ## Document lookup and deadline browsing
 
-Use **Import call document** in Discover Funding, or **Find call online** beside a Grant Library document. Text is prepared locally; the user reviews a short public query before sending it to the selected official API. Confirmed source records are deduplicated and remembered locally for future syncs. Lookup supports Grants.gov and exact EU identifiers/full titles only. No arbitrary URL fetch, paid search, document upload to a model or model retraining occurs. Remembered-call refresh rotates across 20 calls per source-sync run, with a 200-call local limit and visible failures. See [the complete workflow and validation](RELEASE-0.5.3.md).
+Use **Add a call document (optional)** in Discover Funding, or **Find call online** beside a Grant Library document. Text is prepared locally; the user reviews a short public query before sending it to the selected official API. Confirmed source records are deduplicated and remembered locally for future syncs. Lookup supports Grants.gov and exact EU identifiers/full titles only. No arbitrary URL fetch, paid search, document upload to a model or model retraining occurs. Remembered-call refresh rotates across 20 calls per source-sync run, with a 200-call local limit and visible failures. See [the complete workflow and validation](RELEASE-0.5.3.md).
 
 **Deadline within** offers the next 1–12 calendar months, inclusive of today and the final date. Any documented cutoff can match; opening dates and unknown deadlines do not. Choosing a window switches to all collected years to include cross-year deadlines. Other filters still apply.
 

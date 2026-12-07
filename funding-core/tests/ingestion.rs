@@ -506,3 +506,90 @@ fn eu_discovery_uses_exact_structured_queries_not_ranking_only() {
     assert_eq!(clauses[1]["terms"]["title"][0], "erc-2027-stg");
     assert!(discovery::eu_discovery_query("https://localhost/a").is_err());
 }
+
+#[test]
+fn delivered_catalogue_populates_a_fresh_database_offline_once() {
+    let mut c = db();
+    let added = seed::ensure_bundled(&mut c).unwrap();
+    assert_eq!(added, 5658);
+    let data = catalogue(&c).unwrap();
+    assert_eq!(
+        data.opportunities
+            .iter()
+            .filter(|g| has_call_year(g, 2026))
+            .count(),
+        4246
+    );
+    assert_eq!(
+        data.bundled_catalogue_at.as_deref(),
+        Some("2026-12-07T12:22:11.355075+00:00")
+    );
+    assert_eq!(
+        data.opportunities
+            .iter()
+            .filter(|g| g.source_id == "grants-gov")
+            .count(),
+        3734
+    );
+    assert_eq!(
+        data.opportunities
+            .iter()
+            .filter(|g| g.source_id == "eu-sedia")
+            .count(),
+        1924
+    );
+    assert!(
+        data.runs.is_empty(),
+        "Bundling records must not pretend a live sync succeeded"
+    );
+    assert_eq!(seed::ensure_bundled(&mut c).unwrap(), 0);
+    assert_eq!(catalogue(&c).unwrap().opportunities.len(), 5658);
+}
+#[test]
+fn bundled_calls_supplement_imports_without_overwriting_local_source_updates_or_preferences() {
+    let mut c = db();
+    let mut existing = record();
+    existing.title = "More recently verified title".into();
+    upsert(&mut c, vec![existing]).unwrap();
+    set_pref(
+        &c,
+        "profile",
+        r#"{"country":"DE","keywords":"climate","careerStage":""}"#,
+    )
+    .unwrap();
+    let mut additional = record();
+    additional.url = "https://www.grants.gov/search-results-detail/456".into();
+    additional.external_id = "456".into();
+    let snapshot = Snapshot {
+        schema_version: 1,
+        generated_at: "2026-12-07T12:00:00Z".into(),
+        attribution: ATTRIBUTION.into(),
+        opportunities: vec![record(), additional],
+    };
+    let count = seed::merge_bundled(&mut c, &serde_json::to_string(&snapshot).unwrap()).unwrap();
+    assert_eq!(count, 1);
+    let data = catalogue(&c).unwrap();
+    assert_eq!(data.opportunities.len(), 2);
+    assert!(data
+        .opportunities
+        .iter()
+        .any(|g| g.title == "More recently verified title"));
+    assert_eq!(data.profile.country, "DE");
+    assert_eq!(data.profile.keywords, "climate");
+}
+#[test]
+fn invalid_bundled_record_rejects_the_whole_bootstrap() {
+    let mut c = db();
+    let mut bad = record();
+    bad.url = "https://unverified.example/call".into();
+    let snapshot = Snapshot {
+        schema_version: 1,
+        generated_at: "2026-12-07T12:00:00Z".into(),
+        attribution: ATTRIBUTION.into(),
+        opportunities: vec![record(), bad],
+    };
+    assert!(seed::merge_bundled(&mut c, &serde_json::to_string(&snapshot).unwrap()).is_err());
+    let data = catalogue(&c).unwrap();
+    assert!(data.opportunities.is_empty());
+    assert!(data.bundled_catalogue_at.is_none());
+}

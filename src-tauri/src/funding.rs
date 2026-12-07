@@ -12,7 +12,8 @@ fn err(e: impl std::fmt::Display) -> CommandError {
 }
 #[tauri::command]
 pub fn funding_catalogue(path: State<FundingPath>) -> Result<engine::Catalogue, CommandError> {
-    let c = engine::open(&path.0).map_err(err)?;
+    let mut c = engine::open(&path.0).map_err(err)?;
+    engine::seed::ensure_bundled(&mut c).map_err(err)?;
     engine::update_alerts(&c).map_err(err)?;
     engine::catalogue(&c).map_err(err)
 }
