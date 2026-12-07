@@ -71,6 +71,7 @@ export function SearchDialog({ onClose, onOpen }: { onClose: () => void; onOpen:
 
 export function HelpPage() {
   const groups = [
+    {title:"Discover official funding",text:"Search the separate public funding catalogue, sync Grants.gov, inspect source coverage, save a research profile and receive in-app alerts. Ask the database-grounded Copilot or request an unofficial translation. One active collector; the global registry includes disabled sources awaiting verification. Matches are preliminary and do not certify eligibility.",status:"Available"},
     {title:"Organise your work",text:"Grant libraries, separate applicant workspaces, categories, file import, pasted notes, document versions, active source controls, deadlines and project status.",status:"Available"},
     {title:"Ask & review locally",text:"Document Q&A, summaries, preliminary proposal reviews, compliance checklists and gap analyses through Ollama. Automatic task-based model selection, source excerpts, saved analysis history and Markdown export.",status:"Available"},
     {title:"Find what matters",text:"Local search across names, applicants, document text and saved analyses. Dashboard totals, recent work and upcoming deadlines.",status:"Available"},

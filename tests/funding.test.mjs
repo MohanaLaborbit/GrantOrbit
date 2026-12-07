@@ -1,0 +1,13 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const source = fs.readFileSync(new URL('../src/lib/funding.ts', import.meta.url), 'utf8');
+const compiled = ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+const module = {exports:{}};
+vm.runInNewContext(compiled, {module,exports:module.exports,window:{},require(name){if(name==='@tauri-apps/api/core')return {invoke(){throw new Error('Native calls must not run in browser tests');}};if(name.endsWith('sources.json'))return JSON.parse(fs.readFileSync(new URL('../funding-core/sources.json', import.meta.url)));throw new Error(name);}});
+const {filterFunding,fundingCatalogue,fundingAction}=module.exports;
+const records=[{id:'one',title:'Klimawandel Fellowship',funder:'Fixture',country:'DE',status:'open',description:'Santé and climate',eligibility:'Institutions',externalId:'ABC-1',disciplines:['Environment']},{id:'two',title:'Health research',funder:'Other',country:'US',status:'expired',description:'Clinical',eligibility:'Unspecified',externalId:'ABC-2',disciplines:['Health']}];
+test('local search combines case-insensitive terms and every selected filter',()=>{assert.equal(filterFunding(records,'CLIMATE santé','DE','open','Environment').length,1);assert.equal(filterFunding(records,'climate nonexistent','','','').length,0);assert.equal(filterFunding(records,'','US','open','').length,0);assert.equal(filterFunding(records,'ABC-2','','','')[0].id,'two');});
+test('browser preview never fabricates funding records or sends native requests',async()=>{const c=await fundingCatalogue();assert.equal(c.opportunities.length,0);assert.equal(c.sources.filter(s=>s.enabled).length,1);await assert.rejects(fundingAction('funding_sync'),/desktop app/);});

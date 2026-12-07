@@ -98,3 +98,10 @@ Routes are represented as typed application views in Phase 1 and can move to a r
 - Phase 5: version comparison, selected-text assistance, exports, scorecards.
 - Phase 6: dashboard, deadlines, search, templates, backup and restore.
 - Phase 7: packaging, migrations, performance, security review, and broad tests.
+
+
+## Funding catalogue (0.5)
+
+The `funding-core` Rust package owns public source collection, normalization, classification, source monitoring, profile matches, alerts and snapshot import/export. Both its headless CLI and the Tauri bridge use the same code. The native app uses a separate `funding.db`; existing workspace migrations are unchanged. Public catalogue exports contain opportunities only. Keys remain in Keychain and private workspace content never enters collection jobs. The native scheduler is opt-in and shares a SQLite lease with manual and CLI syncs.
+
+The new funding Copilot retrieves selected database IDs in the native process, bounds source context, exposes the exact excerpts, and uses the existing local-model/BYOK boundary. Cloud approval is bound to the current provider, API base URL and model. This catalogue is local plus an optional GitHub-published snapshot; it is not a hosted multi-tenant database. See [FUNDING.md](FUNDING.md) for active coverage and [VERIFICATION-0.5.md](VERIFICATION-0.5.md) for tested behavior and limitations.

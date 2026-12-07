@@ -2,6 +2,16 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.5.0 — Discover Funding
+
+- A separate searchable public funding catalogue and a global source registry with explicit verification/coverage states.
+- Live-tested Grants.gov API collection, bounded detail enrichment, URL deduplication, expiry, unlisted-call detection and monitored daily sync.
+- Research profiles, preliminary relevance/eligibility assistance, in-app alerts and database-grounded multilingual Copilot using existing Ollama/BYOK settings.
+- RSS and permitted-web connector tests, with unverified, broken or restricted sources disabled.
+- An opt-in GitHub daily catalogue workflow and an Xcode project that builds the existing Tauri macOS app.
+
+Current active coverage is **Grants.gov only**. The 27-entry registry is a roadmap; it is not complete worldwide coverage. See [coverage, setup, privacy and limitations](docs/FUNDING.md) and [verification results](docs/VERIFICATION-0.5.md).
+
 ## Version 0.4.0 — Write, Sheets, and your own API
 
 - OpenAI Responses, Anthropic Messages, Gemini, and HTTPS OpenAI-compatible API generation, alongside automatic/manual Ollama selection. No automatic provider fallback.

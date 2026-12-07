@@ -5,11 +5,13 @@ import type { AppSettings, OllamaStatus, View } from "../lib/types";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { GrantLibraryPage, ProjectsPage, ReviewCentrePage } from "../features/workspaces/WorkspacePages";
 import { DeadlinesPage, HelpPage, MissionDashboard, SearchDialog } from "../features/workspaces/WorkspaceHub";
+import { FundingPage } from "../features/funding/FundingPage";
 import { Brand } from "./Brand";
 import { PrivacyPill } from "./PrivacyPill";
 
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "funding", label: "Discover Funding", icon: Search },
   { id: "grants", label: "Grant Library", icon: LibraryBig },
   { id: "projects", label: "Proposal Projects", icon: FolderKanban },
   { id: "reviews", label: "Review Centre", icon: FileSearch },
@@ -48,6 +50,7 @@ export function AppShell({ settings, onSettingsChange }: { settings: AppSettings
     <section className="app-main"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{navigation.find(n => n.id===view)?.label || (view==="settings" ? "Settings" : "Features & help")}</strong></div><button className="search-box" onClick={() => setSearchOpen(true)}><Search size={16}/><span>Search anything…</span><kbd>⌘ K</kbd></button><PrivacyPill connected={ollama?.connected} localOnly={settings.privacyMode}/><span className="profile-orb" aria-label="Personal workspace">GO</span></header>
       <div className="page-scroll">
         {view==="overview"&&<MissionDashboard key={dataRevision} settings={settings} connected={Boolean(ollama?.connected)} onNavigate={navigate} onOpen={open}/>}
+        {view==="funding"&&<FundingPage settings={settings}/>}
         {view==="grants"&&<GrantLibraryPage key={target?.key ?? "grants"} openId={target?.kind==="grant"?target.id:undefined} onDataChange={dataChanged}/>}
         {view==="projects"&&<ProjectsPage key={target?.key ?? "projects"} openId={target?.kind==="project"?target.id:undefined} onDataChange={dataChanged}/>}
         {view==="reviews"&&<ReviewCentrePage onOpenProjects={() => navigate("projects")}/>}

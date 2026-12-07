@@ -3,6 +3,7 @@ mod cloud;
 mod credentials;
 mod database;
 mod error;
+mod funding;
 mod models;
 mod office;
 mod ollama;
@@ -21,13 +22,25 @@ use workspaces::{
     ProjectSummary, WorkspaceStats,
 };
 
-fn default_settings(app: &AppHandle) -> Result<AppSettings, CommandError> {
-    let app_data = app.path().app_data_dir().map_err(|_| {
+fn app_data_dir(app: &AppHandle) -> Result<PathBuf, CommandError> {
+    // Debug builds can use an isolated verification folder without touching real user data.
+    #[cfg(debug_assertions)]
+    if let Some(path) = std::env::var_os("GRANTORBIT_VERIFY_DATA_DIR") {
+        let path = PathBuf::from(path);
+        if path.is_absolute() {
+            return Ok(path);
+        }
+    }
+    app.path().app_data_dir().map_err(|_| {
         CommandError::new(
             "storage_error",
             "GrantOrbit could not locate its local data folder.",
         )
-    })?;
+    })
+}
+
+fn default_settings(app: &AppHandle) -> Result<AppSettings, CommandError> {
+    let app_data = app_data_dir(app)?;
     Ok(AppSettings {
         setup_complete: false,
         ollama_endpoint: "http://localhost:11434".into(),
@@ -612,15 +625,32 @@ fn create_workspace_folders(root: &Path) -> Result<(), CommandError> {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let app_data = app.path().app_data_dir()?;
+            let app_data = app_data_dir(app.handle()).map_err(|e| e.to_string())?;
             fs::create_dir_all(&app_data)?;
             fs::create_dir_all(app_data.join("vectors"))?;
             let database = Database::open(&app_data.join("grantorbit.db"))
                 .map_err(|error| Box::<dyn std::error::Error>::from(error.to_string()))?;
             app.manage(database);
+            let funding_path = app_data.join("funding.db");
+            grantorbit_funding::open(&funding_path).map_err(|e| e.to_string())?;
+            app.manage(funding::FundingPath(funding_path.clone()));
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    // Disabled until the user enables daily public-source access in Discover.
+                    let _ = grantorbit_funding::sync(&funding_path, false).await;
+                    tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+                }
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            funding::funding_catalogue,
+            funding::funding_sync,
+            funding::funding_preference,
+            funding::funding_acknowledge,
+            funding::funding_download,
+            funding::funding_copilot,
+            funding::funding_open_link,
             get_settings,
             save_settings,
             check_ollama,

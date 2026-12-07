@@ -1,0 +1,50 @@
+name: Daily official funding catalogue
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: funding-catalogue
+  cancel-in-progress: false
+jobs:
+  sync:
+    # Explicit opt-in avoids consuming Actions usage before the owner enables it.
+    if: vars.ENABLE_FUNDING_SYNC == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            funding-core/target
+          key: funding-${{ runner.os }}-${{ hashFiles('funding-core/Cargo.lock') }}
+      - name: Test ingestion and validation
+        run: cargo test --locked --manifest-path funding-core/Cargo.toml
+      - name: Test publication isolation
+        run: python3 tests/publish-funding.py
+      - name: Restore public catalogue state
+        shell: bash
+        run: |
+          if git ls-remote --exit-code origin refs/heads/funding-data >/dev/null 2>&1; then
+            git fetch origin funding-data
+            git show FETCH_HEAD:funding.db > funding.db
+          fi
+      - name: Fetch and validate official opportunities
+        run: cargo run --locked --manifest-path funding-core/Cargo.toml -- funding.db catalogue.json
+      - name: Retain diagnostic data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: funding-sync
+          path: |
+            funding.db
+            catalogue.json
+          retention-days: 7
+      - name: Publish public data without touching application branches
+        run: bash scripts/publish-funding.sh
