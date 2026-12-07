@@ -50,3 +50,28 @@ test('custom research terms match research text or keywords without treating AI 
  assert.equal(filterFunding(calls,'','','',[],null,'','any','cancer physics').length,0);
  const counts=research.researchCounts([{disciplines:['Machine learning','Artificial intelligence (AI)']},{disciplines:[]}]);assert.equal(counts.get('artificial-intelligence'),1);assert.equal(counts.get('computing-ai'),1);assert.equal(counts.get(research.unclassifiedResearch),1);
 });
+
+test('deadline windows cover all 12 months and clamp calendar-month ends',()=>{
+ const {deadlineWindow}=module.exports;
+ for(let n=1;n<=12;n++){const window=deadlineWindow(n,'2026-12-07');assert.equal(window.start,'2026-12-07');assert.ok(window.end>window.start);}
+ assert.equal(deadlineWindow(1,'2027-01-31').end,'2027-02-28');
+ assert.equal(deadlineWindow(1,'2028-01-31').end,'2028-02-29');
+ assert.equal(deadlineWindow(12,'2028-02-29').end,'2029-02-28');
+ assert.equal(deadlineWindow(0,'2026-12-07'),null);assert.equal(deadlineWindow(13,'2026-12-07'),null);
+});
+test('upcoming deadline filters use every cutoff, inclusive dates and other filters',()=>{
+ const calls=[{...records[0],id:'today',deadline:'2026-12-07'},{...records[0],id:'boundary',deadline:'2027-01-07'},{...records[0],id:'after',deadline:'2027-01-08'},{...records[0],id:'past',deadline:'2026-12-06'},{...records[0],id:'missing',opens:'2027-01-01',deadline:null},{...records[0],id:'stages',deadline:'2027-10-01',deadlines:['2026-12-15','2027-10-01']},{...records[0],id:'invalid',deadline:'2027-02-30'}];
+ const filtered=filterFunding(calls,'','DE','open',[],null,'EU','any','',1,'2026-12-07');
+ assert.equal(filtered.map(g=>g.id).join(','),'today,boundary,stages');
+ assert.equal(filterFunding(calls,'','US','open',[],null,'','any','',1,'2026-12-07').length,0);
+ assert.equal(filterFunding(calls,'','','',[],null,'','any','',12,'2026-12-07').length,4);
+ assert.equal(filterFunding(calls,'','','',[],2026,'','any','',1,'2026-12-07').length,2);
+});
+test('document suggestions use public identifiers and preserve a reviewable short query',()=>{
+ const {suggestCallQuery}=loadModule('../src/lib/callDocument.ts');
+ assert.equal(suggestCallQuery('Official call https://www.grants.gov/search-results-detail/355824?x=1'),'355824');
+ assert.equal(suggestCallQuery('Topic HORIZON-CL4-2027-01-DATA-01'), 'HORIZON-CL4-2027-01-DATA-01');
+ assert.equal(suggestCallQuery('https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/erc-2027-stg'),'ERC-2027-STG');
+ assert.equal(suggestCallQuery('','Call_title.txt'),'Call title');
+ assert.ok(suggestCallQuery('x'.repeat(1000),'fallback.txt').length<=200);
+});

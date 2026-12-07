@@ -1,4 +1,4 @@
-# Funding catalogue — GrantOrbit 0.5.2
+# Funding catalogue — GrantOrbit 0.5.3
 
 The existing grant libraries, projects, document editors, privacy settings and advisor remain available. **Discover Funding** adds a separate public funding catalogue. It does not import proposal documents, API keys or researcher profiles into a shared service. No hosted database or paid API account is provisioned.
 
@@ -44,6 +44,12 @@ This product uses the Grants.gov API but is not endorsed or certified by the U.S
 - An open/upcoming record absent from a **complete successful** Grants.gov collection becomes `unlisted`. That means no longer in that collection, not confirmed withdrawal. Previously closed/archived records retain their historical status. Failed or incomplete batches retain the previous catalogue. RSS/web absence never closes an opportunity.
 - Some source records have old titles, forecast dates, placeholder future deadlines or incomplete fields. They remain source-attributed; users must verify the official notice. The app does not infer a new deadline from a title or silently change the publisher's date.
 - Requests have timeouts, disabled HTTP redirects, a response size limit, a pagination cap and pacing. Repeated page identifiers, schema errors, malformed non-empty dates, external-domain opportunity URLs, DTDs and HTML returned as RSS are rejected. There is no arbitrary URL-fetch UI.
+
+## Document lookup and deadline browsing
+
+Use **Import call document** in Discover Funding, or **Find call online** beside a Grant Library document. Text is prepared locally; the user reviews a short public query before sending it to the selected official API. Confirmed source records are deduplicated and remembered locally for future syncs. Lookup supports Grants.gov and exact EU identifiers/full titles only. No arbitrary URL fetch, paid search, document upload to a model or model retraining occurs. Remembered-call refresh rotates across 20 calls per source-sync run, with a 200-call local limit and visible failures. See [the complete workflow and validation](RELEASE-0.5.3.md).
+
+**Deadline within** offers the next 1–12 calendar months, inclusive of today and the final date. Any documented cutoff can match; opening dates and unknown deadlines do not. Choosing a window switches to all collected years to include cross-year deadlines. Other filters still apply.
 
 ## Matching and alerts
 

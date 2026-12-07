@@ -424,3 +424,85 @@ fn research_taxonomy_is_complete_consistent_and_acyclic() {
         walk(id, &broader, &mut std::collections::BTreeSet::new());
     }
 }
+
+#[test]
+fn document_discovery_only_accepts_short_public_queries() {
+    use grantorbit_funding::discovery::validate_query;
+    assert_eq!(
+        validate_query("  HORIZON-CL4-2027-01  ").unwrap(),
+        "HORIZON-CL4-2027-01"
+    );
+    for value in [
+        "ab",
+        "https://localhost/private",
+        "line one\nline two",
+        &"x".repeat(201),
+    ] {
+        assert!(validate_query(value).is_err());
+    }
+}
+#[test]
+fn remembering_requires_recent_server_verified_candidates_and_deduplicates() {
+    use grantorbit_funding::discovery::*;
+    let mut c = db();
+    let g = normalise(record()).unwrap();
+    assert!(remember(&mut c, &g.id).is_err());
+    c.execute(
+        "INSERT INTO import_candidates(id,payload,fetched_at) VALUES(?1,?2,?3)",
+        rusqlite::params![
+            g.id,
+            serde_json::to_string(&g).unwrap(),
+            chrono::Utc::now().timestamp() - 86401
+        ],
+    )
+    .unwrap();
+    assert!(remember(&mut c, &g.id).is_err());
+    c.execute(
+        "UPDATE import_candidates SET fetched_at=?1",
+        [chrono::Utc::now().timestamp()],
+    )
+    .unwrap();
+    remember(&mut c, &g.id).unwrap();
+    remember(&mut c, &g.id).unwrap();
+    assert_eq!(remembered_count(&c).unwrap(), 1);
+    assert_eq!(catalogue(&c).unwrap().opportunities.len(), 1);
+    // Listing/snapshot refreshes cannot discard the durable remembered identifiers.
+    upsert(&mut c, vec![record()]).unwrap();
+    assert_eq!(remembered_count(&c).unwrap(), 1);
+}
+#[test]
+fn remembered_candidate_cannot_inject_an_unofficial_url_and_keeps_source_details() {
+    use grantorbit_funding::discovery::*;
+    let mut c = db();
+    let mut old = record();
+    old.description = "Verified climate research".into();
+    upsert(&mut c, vec![old]).unwrap();
+    let mut g = normalise(record()).unwrap();
+    c.execute(
+        "INSERT INTO import_candidates(id,payload,fetched_at) VALUES(?1,?2,?3)",
+        rusqlite::params![
+            g.id,
+            serde_json::to_string(&g).unwrap(),
+            chrono::Utc::now().timestamp()
+        ],
+    )
+    .unwrap();
+    let remembered = remember(&mut c, &g.id).unwrap();
+    assert_eq!(remembered.description, "Verified climate research");
+    g.url = "https://evil.example/call".into();
+    c.execute(
+        "UPDATE import_candidates SET payload=?1",
+        [serde_json::to_string(&g).unwrap()],
+    )
+    .unwrap();
+    assert!(remember(&mut c, &g.id).is_err());
+    assert_eq!(catalogue(&c).unwrap().opportunities.len(), 1);
+}
+#[test]
+fn eu_discovery_uses_exact_structured_queries_not_ranking_only() {
+    let query = discovery::eu_discovery_query("erc-2027-stg").unwrap();
+    let clauses = &query["bool"]["must"][1]["bool"]["should"];
+    assert_eq!(clauses[0]["terms"]["identifier"][1], "ERC-2027-STG");
+    assert_eq!(clauses[1]["terms"]["title"][0], "erc-2027-stg");
+    assert!(discovery::eu_discovery_query("https://localhost/a").is_err());
+}

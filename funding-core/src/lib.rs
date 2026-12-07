@@ -1,4 +1,5 @@
 //! Public funding data only. This database never contains workspace documents or API keys.
+pub mod discovery;
 pub mod research;
 use chrono::{Datelike, NaiveDate, Utc};
 use rusqlite::{params, Connection};
@@ -112,6 +113,7 @@ pub fn open(path: &Path) -> Result<Connection> {
         CREATE TABLE IF NOT EXISTS sync_runs(id INTEGER PRIMARY KEY, source_id TEXT, started_at TEXT, finished_at TEXT, status TEXT, count INTEGER, message TEXT);
         CREATE TABLE IF NOT EXISTS preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS alerts(id TEXT PRIMARY KEY, payload TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);")?;
+    discovery::init(&c)?;
     Ok(c)
 }
 fn pref(c: &Connection, key: &str) -> String {
@@ -1147,6 +1149,7 @@ async fn sync_sources(c: &mut Connection, selected: Option<&str>) -> Result<Vec<
         c.execute("INSERT INTO sync_runs(source_id,started_at,finished_at,status,count,message) VALUES(?1,?2,?3,?4,?5,?6)",params![run.source_id,run.started_at,run.finished_at,run.status,run.count,run.message])?;
         runs.push(run);
     }
+    runs.extend(discovery::refresh_learned(c, selected).await?);
     c.execute("DELETE FROM sync_runs WHERE id NOT IN (SELECT id FROM sync_runs ORDER BY id DESC LIMIT 500)",[])?;
     update_alerts(c)?;
     Ok(runs)

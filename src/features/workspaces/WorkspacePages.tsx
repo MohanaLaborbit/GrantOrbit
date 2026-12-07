@@ -5,6 +5,7 @@ import type { DocumentSummary, GrantInput, GrantSummary, ProjectInput, ProjectSu
 import { AdvisorPanel } from "./AdvisorPanel";
 import { documentVersions, setProjectStatus } from "../../lib/native";
 import type { DocumentVersion } from "../../lib/types";
+import {CallDocumentImport,type CallDocumentSeed} from "../funding/CallDocumentImport";
 import {OfficeEditor} from "../office/OfficeEditor";
 
 const grantCategories = ["Call Documents", "Work Programme", "Guide for Applicants", "Proposal Template", "Evaluation Criteria", "Eligibility Rules", "Budget Rules", "Ethics", "FAQs", "Internal Notes"];
@@ -105,6 +106,7 @@ function WorkspaceDetail({ kind, title, subtitle, ownerId, categories, onBack, o
 }
 
 function DocumentManager({ ownerType, ownerId, categories, onDataChange }: { ownerType: "grant" | "project"; ownerId: string; categories: string[]; onDataChange?: () => void }) {
+  const [callDocument,setCallDocument]=useState<CallDocumentSeed|null>(null);
   const [editing,setEditing]=useState<DocumentSummary|null>(null);
   const [newTitle,setNewTitle]=useState("");
   const [reader, setReader] = useState<DocumentSummary | null>(null);
@@ -122,7 +124,7 @@ function DocumentManager({ ownerType, ownerId, categories, onDataChange }: { own
     if (busy) return;
     setBusy(true); setNotice(null);
     let imported = 0;
-    try { for (const file of Array.from(files)) { await importLocalFile(ownerType, ownerId, category, file); imported += 1; } setNotice(`${imported} document${imported === 1 ? "" : "s"} saved locally.`); await refresh(); onDataChange?.(); }
+    try { for (const file of Array.from(files)) { const saved=await importLocalFile(ownerType, ownerId, category, file); imported += 1; if(ownerType==="grant"&&category==="Call Documents"&&imported===1){const versions=await documentVersions(saved.id);setCallDocument({name:file.name,text:versions[0]?.text??""});} } setNotice(`${imported} document${imported === 1 ? "" : "s"} saved locally.`); await refresh(); onDataChange?.(); }
     catch (reason) { setNotice(imported ? `${imported} saved. ${errorMessage(reason)}` : errorMessage(reason)); await refresh(); }
     finally { setBusy(false); if (input.current) input.current.value = ""; }
   };
@@ -141,9 +143,10 @@ function DocumentManager({ ownerType, ownerId, categories, onDataChange }: { own
     <div className="editor-new-menu"><input aria-label="New document title" placeholder="New document title (optional)" value={newTitle} onChange={e=>setNewTitle(e.target.value)}/><button className="secondary-button" disabled={busy} onClick={()=>void createOffice("word")}>New Word document</button><button className="secondary-button" disabled={busy} onClick={()=>void createOffice("sheet")}>New spreadsheet</button></div>
     <div className="drop-zone" onDragOver={(event) => { event.preventDefault(); event.currentTarget.classList.add("dragging"); }} onDragLeave={(event) => event.currentTarget.classList.remove("dragging")} onDrop={(event) => { event.preventDefault(); event.currentTarget.classList.remove("dragging"); void importFiles(event.dataTransfer.files); }}><Upload size={20} /><span>{busy?"Importing and preparing your document…":"Drop Word, PDF, or Excel files here, or use Add files"}</span><small>Up to 30 MB per file · Originals and saved versions retained</small></div>
     {notice && <Notice text={notice} neutral />}
+    {callDocument&&<><button className="text-button" onClick={()=>setCallDocument(null)}>Close call lookup</button><CallDocumentImport key={callDocument.name+callDocument.text.slice(0,100)} seed={callDocument}/></>}
     {items.length === 0 ? <div className="inline-empty"><HardDrive size={22} /> No documents yet. Choose a folder above, then add files or paste text.</div> : <div className="document-table"><div className="document-table-head"><span>Document</span><span>Folder</span><span>Local preparation</span><span>Size</span><span /></div>{items.map((item) => <div className={!item.isActive ? "inactive" : ""} key={item.id}>
       <div className="document-main-cell"><button className="document-name" onClick={async () => { try { setVersions(await documentVersions(item.id)); setVersionIndex(0); setReader(item); } catch (e) { setNotice(errorMessage(e)); } }} title="Inspect text and version history"><span className="file-type">{item.documentType.slice(0, 4).toUpperCase()}</span><span><strong>{item.title}</strong><small>Version {item.versionNumber} · {formatDate(item.createdAt)}</small></span></button>{['docx','pdf','xlsx','txt','md'].includes(item.documentType)&&<button className="document-edit-button" onClick={()=>setEditing(item)}>Open editor</button>}</div>
-      <span>{item.category || "Unsorted"}</span><span className={item.extractionStatus === "ready" ? "prepared" : "stored"}>{item.extractionStatus === "ready" ? <><Check size={13} /> Text ready · {item.chunkCount} chunks</> : <><Archive size={13} /> Stored safely</>}</span><span>{formatBytes(item.byteSize)}</span><span className="row-actions"><button title={item.isActive ? "Make inactive" : "Make active"} onClick={async () => { try { await toggleDocument(item.id, !item.isActive); await refresh(); } catch (e) { setNotice(errorMessage(e)); } }}>{item.isActive ? "Active" : "Inactive"}</button><button title="Delete document" onClick={async () => { if (!window.confirm(`Permanently delete “${item.title}” and all its versions from this workspace? This cannot be undone.`)) return; try { await deleteDocument(item.id); await refresh(); onDataChange?.(); } catch (e) { setNotice(errorMessage(e)); } }}><Trash2 size={14} /></button></span>
+      <span>{item.category || "Unsorted"}</span><span className={item.extractionStatus === "ready" ? "prepared" : "stored"}>{item.extractionStatus === "ready" ? <><Check size={13} /> Text ready · {item.chunkCount} chunks</> : <><Archive size={13} /> Stored safely</>}</span><span>{formatBytes(item.byteSize)}</span><span className="row-actions">{ownerType==="grant"&&<button disabled={busy} onClick={async()=>{try{const versions=await documentVersions(item.id);setCallDocument({name:item.title,text:versions[0]?.text??""});}catch(e){setNotice(errorMessage(e));}}}>Find call online</button>}<button title={item.isActive ? "Make inactive" : "Make active"} onClick={async () => { try { await toggleDocument(item.id, !item.isActive); await refresh(); } catch (e) { setNotice(errorMessage(e)); } }}>{item.isActive ? "Active" : "Inactive"}</button><button title="Delete document" onClick={async () => { if (!window.confirm(`Permanently delete “${item.title}” and all its versions from this workspace? This cannot be undone.`)) return; try { await deleteDocument(item.id); await refresh(); onDataChange?.(); } catch (e) { setNotice(errorMessage(e)); } }}><Trash2 size={14} /></button></span>
     </div>)}</div>}
     <p className="supported-note"><Database size={14} /> Word (.docx), text-based PDF, Excel (.xlsx), and text files are prepared locally. Open editor to edit a working copy and export Word/Excel/PDF. Scanned PDFs require OCR; legacy .doc/.xls and PowerPoint can be stored but need conversion before editing.</p>
     {editing&&<OfficeEditor item={editing} onClose={()=>{setEditing(null);void refresh();}} onSaved={()=>{void refresh();onDataChange?.();}}/>}

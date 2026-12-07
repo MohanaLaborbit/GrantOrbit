@@ -651,6 +651,8 @@ pub fn run() {
             funding::funding_download,
             funding::funding_copilot,
             funding::funding_open_link,
+            funding::funding_find_call,
+            funding::funding_remember_call,
             get_settings,
             save_settings,
             check_ollama,

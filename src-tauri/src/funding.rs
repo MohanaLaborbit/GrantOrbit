@@ -41,12 +41,33 @@ pub async fn funding_download(path: State<'_, FundingPath>) -> Result<usize, Com
     engine::import_snapshot(&mut engine::open(&path.0).map_err(err)?, snapshot).map_err(err)
 }
 #[tauri::command]
+pub async fn funding_find_call(
+    path: State<'_, FundingPath>,
+    source_id: String,
+    query: String,
+) -> Result<engine::discovery::SearchResult, CommandError> {
+    engine::discovery::search(&path.0, &source_id, &query)
+        .await
+        .map_err(err)
+}
+#[tauri::command]
+pub fn funding_remember_call(
+    path: State<FundingPath>,
+    id: String,
+) -> Result<engine::Opportunity, CommandError> {
+    engine::discovery::remember(&mut engine::open(&path.0).map_err(err)?, &id).map_err(err)
+}
+
+#[tauri::command]
 pub fn funding_open_link(
     path: State<FundingPath>,
     kind: String,
     id: String,
 ) -> Result<(), CommandError> {
-    let target = if kind == "opportunity" {
+    let target = if kind == "import_candidate" {
+        let c = engine::open(&path.0).map_err(err)?;
+        Some(engine::discovery::candidate(&c, &id).map_err(err)?.url)
+    } else if kind == "opportunity" {
         let c = engine::open(&path.0).map_err(err)?;
         engine::catalogue(&c)
             .map_err(err)?

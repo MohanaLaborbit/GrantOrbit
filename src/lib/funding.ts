@@ -22,9 +22,31 @@ export function fundingYears(g:Opportunity):number[]{
   // Fetch/update timestamps and years mentioned in prose never establish a call year.
   return [...new Set([g.opens,g.deadline,...(g.deadlines??[])].filter((d):d is string=>Boolean(d)&&/^\d{4}-\d{2}-\d{2}$/.test(d!)).map(d=>Number(d.slice(0,4))))].sort();
 }
-export function filterFunding(items:Opportunity[],query:string,country:string,status:string,discipline:string|string[],year:number|null=null,continent="",researchMode:"any"|"all"="any",researchTerms=""){
+export function localFundingDate(now=new Date()):string{return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;}
+export function deadlineWindow(months:number,today=localFundingDate()):{start:string;end:string}|null {
+  if(!Number.isInteger(months)||months<1||months>12)return null;
+  const [year,month,day]=today.split("-").map(Number);
+  const start=new Date(Date.UTC(year,month-1,day));
+  if(!Number.isFinite(start.getTime()))return null;
+  if(start.toISOString().slice(0,10)!==today)return null;
+  const target=new Date(Date.UTC(year,month-1+months,1));
+  const lastDay=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate();
+  target.setUTCDate(Math.min(day,lastDay));
+  return {start:today,end:target.toISOString().slice(0,10)};
+}
+export function matchesDeadlineWindow(g:Opportunity,months:number,today=localFundingDate()):boolean {
+  if(months===0)return true;
+  const window=deadlineWindow(months,today);
+  if(!window)return false;
+  return [g.deadline,...(g.deadlines??[])].some(d=>{
+    if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
+    const parsed=new Date(`${d}T00:00:00Z`);
+    return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===d&&d>=window.start&&d<=window.end;
+  });
+}
+export function filterFunding(items:Opportunity[],query:string,country:string,status:string,discipline:string|string[],year:number|null=null,continent="",researchMode:"any"|"all"="any",researchTerms="",deadlineMonths=0,today=localFundingDate()){
   const words=query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  return items.filter(g=>(!country||g.country===country)&&(!continent||countryContinent(g.country)===continent)&&(!status||g.status===status)&&matchesResearch(g,discipline,researchMode,researchTerms)&&(year===null||fundingYears(g).includes(year))&&words.every(w=>`${g.title} ${g.funder} ${g.description} ${g.eligibility} ${g.externalId} ${(g.researchKeywords??[]).join(" ")} ${g.disciplines.join(" ")}`.toLocaleLowerCase().includes(w)));
+  return items.filter(g=>(!country||g.country===country)&&(!continent||countryContinent(g.country)===continent)&&(!status||g.status===status)&&matchesDeadlineWindow(g,deadlineMonths,today)&&matchesResearch(g,discipline,researchMode,researchTerms)&&(year===null||fundingYears(g).includes(year))&&words.every(w=>`${g.title} ${g.funder} ${g.description} ${g.eligibility} ${g.externalId} ${(g.researchKeywords??[]).join(" ")} ${g.disciplines.join(" ")}`.toLocaleLowerCase().includes(w)));
 }
 export function countryCoverage(items:Opportunity[],sources:FundingSource[],year:number|null):{country:FundingCountry;records:number;activeSources:number;registeredSources:number}[]{
   const counts=new Map<string,number>();
