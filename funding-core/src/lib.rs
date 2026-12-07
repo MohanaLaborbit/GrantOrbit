@@ -105,6 +105,7 @@ pub struct Catalogue {
     pub matches: Vec<Match>,
     pub daily_sync: bool,
     pub bundled_catalogue_at: Option<String>,
+    pub copilot_selection: Vec<String>,
 }
 
 pub fn open(path: &Path) -> Result<Connection> {
@@ -125,8 +126,24 @@ fn pref(c: &Connection, key: &str) -> String {
     .unwrap_or_default()
 }
 pub fn set_pref(c: &Connection, key: &str, value: &str) -> Result<()> {
-    if !matches!(key, "daily_sync" | "profile") {
+    if !matches!(key, "daily_sync" | "profile" | "copilot_selection") {
         return Err("Unknown preference".into());
+    }
+    if key == "copilot_selection" {
+        let ids: Vec<String> = serde_json::from_str(value)?;
+        if ids.len() > 5 || ids.iter().collect::<BTreeSet<_>>().len() != ids.len() {
+            return Err("Select up to five distinct funding calls".into());
+        }
+        for id in ids {
+            let exists: bool = c.query_row(
+                "SELECT EXISTS(SELECT 1 FROM opportunities WHERE id=?1)",
+                [id],
+                |r| r.get(0),
+            )?;
+            if !exists {
+                return Err("Selected funding call does not exist".into());
+            }
+        }
     }
     if key == "profile" {
         let p: Profile = serde_json::from_str(value)?;
@@ -234,6 +251,7 @@ pub fn catalogue(c: &Connection) -> Result<Catalogue> {
         matches,
         daily_sync: pref(c, "daily_sync") == "true",
         bundled_catalogue_at: Some(pref(c, "bundled_catalogue_at")).filter(|v| !v.is_empty()),
+        copilot_selection: serde_json::from_str(&pref(c, "copilot_selection")).unwrap_or_default(),
     })
 }
 fn words(s: &str) -> Vec<String> {

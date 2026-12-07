@@ -2,6 +2,10 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.6.0 — Proposal Project Copilot
+
+Open a Proposal Project's **Copilot** tab to compare its proposal against explicitly linked grant calls and selected guideline libraries. Calls marked **Use in Copilot** in Discover Funding are saved and offered for project-specific linking. Ask about compliance, gaps or revisions; answers retain the exact proposal/guideline/public-call excerpts. Local Ollama and consent-controlled BYOK use existing settings. See [the workflow, source limits and verification](docs/RELEASE-0.6.0.md).
+
 ## Version 0.5.5 — Open application calls
 
 Discover Funding now shows only source-listed **open calls**, with a remaining documented deadline by default, ordered by the next cutoff. Closed, expired, forecast and project-result records are excluded. Any call year is selected initially so older-year calls still accepting applications remain visible. Research/geographic filters, 1–12 month deadline windows and optional document upload remain available. See [the application-call rules and checks](docs/RELEASE-0.5.5.md).

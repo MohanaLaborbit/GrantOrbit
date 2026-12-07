@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Archive, BookOpen, CalendarDays, Check, ChevronLeft, Database, File, FilePlus2, FolderKanban, HardDrive, LibraryBig, Plus, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import { addPastedText, createGrant, createProject, deleteDocument, deleteGrant, deleteProject, errorMessage, getSelectedGrants, importLocalFile, listDocuments, listGrants, listProjects, openDocument, setSelectedGrants, toggleDocument } from "../../lib/native";
 import type { DocumentSummary, GrantInput, GrantSummary, ProjectInput, ProjectSummary } from "../../lib/types";
+import {ProjectCopilot} from "./ProjectCopilot";
 import { AdvisorPanel } from "./AdvisorPanel";
 import { documentVersions, setProjectStatus } from "../../lib/native";
 import type { DocumentVersion } from "../../lib/types";
@@ -80,7 +81,7 @@ function ProjectDetail({ project, onBack, onDelete, onDataChange }: { project: P
   useEffect(() => { Promise.all([listGrants(), getSelectedGrants(project.id)]).then(([all, links]) => { setGrants(all); setSelected(links); }).catch((reason) => setNotice(errorMessage(reason))); }, [project.id]);
   const toggleGrant = async (id: string) => { const next = selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]; setLinkBusy(true); try { await setSelectedGrants(project.id, next); setSelected(next); setNotice("Knowledge sources saved."); onDataChange(); } catch (reason) { setNotice(errorMessage(reason)); } finally { setLinkBusy(false); } };
   return <div className="project-detail-layout">
-    <WorkspaceDetail kind="project" title={project.acronym || project.title} subtitle={`${project.applicantName} · ${project.fundingScheme || project.grantCall || "Proposal workspace"}`} ownerId={project.id} categories={projectCategories} onBack={onBack} onDelete={onDelete} onDataChange={onDataChange} />
+    <WorkspaceDetail kind="project" title={project.acronym || project.title} subtitle={`${project.applicantName} · ${project.fundingScheme || project.grantCall || "Proposal workspace"}`} ownerId={project.id} linkedGrantIds={selected} categories={projectCategories} onBack={onBack} onDelete={onDelete} onDataChange={onDataChange} />
     <aside className="knowledge-drawer"><div className="drawer-title"><div><span>Knowledge sources</span><strong>Explicitly selected for this project</strong></div></div>
       <label className="field-label project-status-field">Project status<select value={projectStatus} onChange={async e => { const next = e.target.value; try { await setProjectStatus(project.id, next); setStatus(next); onDataChange(); } catch (reason) { setNotice(errorMessage(reason)); } }}>{["active","on_hold","submitted","awarded","declined","archived"].map(status => <option key={status} value={status}>{friendlyStatus(status)}</option>)}</select></label>
       <dl className="project-facts"><dt>Funder deadline</dt><dd>{project.deadline ? formatDate(project.deadline) : "Not set"}</dd><dt>Internal deadline</dt><dd>{project.internalDeadline ? formatDate(project.internalDeadline) : "Not set"}</dd><dt>Reviewer</dt><dd>{project.reviewer || "Not assigned"}</dd></dl>
@@ -92,15 +93,16 @@ function ProjectDetail({ project, onBack, onDelete, onDataChange }: { project: P
   </div>;
 }
 
-function WorkspaceDetail({ kind, title, subtitle, ownerId, categories, onBack, onDelete, onDataChange }: { kind: "grant" | "project"; title: string; subtitle: string; ownerId: string; categories: string[]; onBack: () => void; onDelete: () => Promise<void>; onDataChange?: () => void }) {
+function WorkspaceDetail({ kind, title, subtitle, ownerId, categories, onBack, onDelete, onDataChange, linkedGrantIds=[] }: { kind: "grant" | "project"; title: string; subtitle: string; ownerId: string; categories: string[]; onBack: () => void; onDelete: () => Promise<void>; onDataChange?: () => void;linkedGrantIds?:string[] }) {
   const [tab, setTab] = useState("documents");
   const [error, setError] = useState("");
   return <main className={`page workspace-detail ${kind === "project" ? "with-drawer" : ""}`}>
     <button className="back-button" onClick={onBack}><ChevronLeft size={16} /> Back to {kind === "grant" ? "libraries" : "projects"}</button>
     <div className="detail-heading"><div><div className="eyebrow">{kind === "grant" ? "Grant knowledge" : "Proposal project"}</div><h1>{title}</h1><p>{subtitle}</p></div><button className="danger-button" onClick={() => onDelete().catch(e => setError(errorMessage(e)))}><Trash2 size={15} /> Delete workspace</button></div>
     {error && <Notice text={error} />}
-    <div className="workspace-tabs"><button className={tab === "documents" ? "selected" : ""} onClick={() => setTab("documents")}>Documents</button><button className={tab === "advisor" ? "selected" : ""} onClick={() => setTab("advisor")}>AI advisor & saved analyses</button></div>
+    <div className="workspace-tabs"><button className={tab === "documents" ? "selected" : ""} onClick={() => setTab("documents")}>Documents</button>{kind==="project"&&<button className={tab==="copilot"?"selected":""} onClick={()=>setTab("copilot")}>Copilot</button>}<button className={tab === "advisor" ? "selected" : ""} onClick={() => setTab("advisor")}>AI advisor & saved analyses</button></div>
     <div hidden={tab !== "documents"}><DocumentManager ownerType={kind} ownerId={ownerId} categories={categories} onDataChange={onDataChange} /></div>
+    {tab==="copilot"&&kind==="project"&&<ProjectCopilot projectId={ownerId} grantRevision={linkedGrantIds.join(",")} onDocuments={()=>setTab("documents")}/>}
     {tab === "advisor" && <AdvisorPanel ownerType={kind} ownerId={ownerId} />}
   </main>;
 }

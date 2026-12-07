@@ -186,6 +186,15 @@ export async function setSelectedGrants(projectId: string, grantIds: string[]): 
   return invoke<void>("set_selected_grants", { projectId, grantIds });
 }
 
+export async function getProjectFundingCalls(projectId:string):Promise<string[]>{
+  if(!isTauri())return [];
+  return invoke("get_project_funding_calls",{projectId});
+}
+export async function setProjectFundingCalls(projectId:string,ids:string[]):Promise<void>{
+  if(!isTauri())throw new Error("Open the desktop app to link funding calls to this project.");
+  return invoke("set_project_funding_calls",{projectId,ids});
+}
+
 export async function listDocuments(ownerType: "grant" | "project", ownerId: string): Promise<DocumentSummary[]> {
   if (!isTauri()) return [...(previewDocuments[`${ownerType}:${ownerId}`] ?? [])];
   return invoke<DocumentSummary[]>("list_documents", { ownerType, ownerId });

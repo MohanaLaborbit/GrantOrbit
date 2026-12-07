@@ -593,3 +593,26 @@ fn invalid_bundled_record_rejects_the_whole_bootstrap() {
     assert!(data.opportunities.is_empty());
     assert!(data.bundled_catalogue_at.is_none());
 }
+#[test]
+fn copilot_selection_persists_and_rejects_missing_or_duplicate_calls() {
+    let mut c = db();
+    upsert(&mut c, vec![record()]).unwrap();
+    let id = catalogue(&c).unwrap().opportunities[0].id.clone();
+    set_pref(&c, "copilot_selection", &json!([id.clone()]).to_string()).unwrap();
+    assert_eq!(catalogue(&c).unwrap().copilot_selection, vec![id.clone()]);
+    assert!(set_pref(
+        &c,
+        "copilot_selection",
+        &json!([id.clone(), id.clone()]).to_string()
+    )
+    .is_err());
+    assert!(set_pref(
+        &c,
+        "copilot_selection",
+        &json!(["not-in-catalogue"]).to_string()
+    )
+    .is_err());
+    assert_eq!(catalogue(&c).unwrap().copilot_selection, vec![id]);
+    set_pref(&c, "copilot_selection", "[]").unwrap();
+    assert!(catalogue(&c).unwrap().copilot_selection.is_empty());
+}

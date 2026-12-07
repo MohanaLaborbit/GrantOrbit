@@ -140,7 +140,7 @@ pub fn evidence(
             .count();
         ranked.push((score, item));
     }
-    ranked.sort_by(|a, b| b.0.cmp(&a.0));
+    ranked.sort_by_key(|item| std::cmp::Reverse(item.0));
     // Balance the selected grant and proposal evidence. Cap each document to two chunks.
     let mut counts = std::collections::HashMap::<String, usize>::new();
     let mut result = Vec::new();

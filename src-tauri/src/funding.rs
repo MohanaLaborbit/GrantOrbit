@@ -111,6 +111,7 @@ pub fn funding_open_link(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)] // Explicit Tauri command parameters preserve recipient approval fields.
 pub async fn funding_copilot(
     app: AppHandle,
     database: State<'_, Database>,

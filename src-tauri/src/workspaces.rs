@@ -371,7 +371,7 @@ pub fn import_document(
     } else {
         "projects"
     };
-    let document_type = extension(&name);
+    let document_type = extension(name);
     let sha = hex_sha(&upload.bytes);
     let mut connection = lock(database)?;
     let existing: Option<String> = connection
@@ -405,7 +405,7 @@ pub fn import_document(
         .join(&upload.owner_id)
         .join("documents")
         .join(&document_id)
-        .join(format!("v{next_version}-{}", safe_file_name(&name)));
+        .join(format!("v{next_version}-{}", safe_file_name(name)));
     let destination = root.join(&relative);
     if let Some(parent) = destination.parent() {
         fs::create_dir_all(parent).map_err(|_| storage_error())?;
@@ -414,7 +414,7 @@ pub fn import_document(
     let text = upload
         .prepared_text
         .filter(|s| !s.trim().is_empty() && s.len() <= 8_000_000)
-        .or_else(|| extract_text(&name, &upload.bytes));
+        .or_else(|| extract_text(name, &upload.bytes));
     let (extraction_status, indexing_status, message) = if text.is_some() {
         ("ready", "indexed", None)
     } else {
