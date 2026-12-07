@@ -1,5 +1,5 @@
 import {useRef,useState} from "react";
-import {fundingAction,fundingNative,countryName,type Opportunity} from "../../lib/funding";
+import {fundingAction,fundingNative,countryName,isOpenFundingCall,localFundingDate,nextApplicationDeadline,type Opportunity} from "../../lib/funding";
 import {suggestCallQuery} from "../../lib/callDocument";
 import {errorMessage} from "../../lib/native";
 import "../../styles/funding.css";
@@ -35,9 +35,10 @@ export function CallDocumentImport({seed,onSaved}:{seed?:CallDocumentSeed;onSave
   }
   async function remember(id:string){
     setBusy(true);setError("");
-    try{await fundingAction<Opportunity>("funding_remember_call",{id});setRemembered(ids=>[...ids,id]);setNotice("Call remembered in Discover Funding. It remains available on this Mac and will be checked during source sync. Clear conflicting year, deadline or research filters if it is hidden.");await onSaved?.();}
+    try{await fundingAction<Opportunity>("funding_remember_call",{id});setRemembered(ids=>[...ids,id]);setNotice("Open call remembered in Discover Funding and included in future source syncs. Clear research, country or deadline filters if needed. If the official source supplies no deadline, enable Include source-listed open calls without a deadline to see it.");await onSaved?.();}
     catch(e){setError(errorMessage(e));}finally{setBusy(false);}
   }
+  const candidates=result?.candidates.filter(g=>isOpenFundingCall(g,localFundingDate(),true))??[];
   return <section className="hub-panel funding-form call-import" aria-label="Find a grant call from a document">
     <h2>Find a call from a document</h2>
     <p>Upload an official call document, then review a title or identifier to search online. Confirm the matching official record to add it to Discover Funding and remember it for future syncs.</p>
@@ -48,7 +49,7 @@ export function CallDocumentImport({seed,onSaved}:{seed?:CallDocumentSeed;onSave
     <p className="funding-muted">Only this short query is sent to the selected official API when you click Find online. Document contents stay on this Mac. No paid AI or model training is used. Remembering a verified call expands your local catalogue; it does not authorize new web collectors.</p>
     <button className="primary-button" disabled={busy||!fundingNative()||query.trim().length<3} onClick={()=>void search()}>{busy?"Working…":"Find online"}</button>
     {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
-    {result&&<div><p>{result.total} official matches. {result.message}</p>{!result.candidates.length&&<p>No verified match found. Try the exact identifier or full official title. Calls outside these two integrations cannot yet be imported automatically. Your document has not been added as a grant or used to invent one.</p>}{result.candidates.map(g=><article className="funding-import-candidate" key={g.id}><h3>{g.title}</h3><p>{g.externalId} · {g.funder} · {countryName(g.country)} · {g.status}</p><p>Opening: {g.opens??"Not supplied"} · Deadline: {g.deadline??"Not supplied"}</p>{(g.deadlines?.length??0)>1&&<p>All source cutoffs: {g.deadlines!.join(", ")}</p>}<p className="funding-muted">Fetched {new Date(g.verifiedAt).toLocaleString()}</p><div className="funding-actions"><button className="text-button" disabled={busy} onClick={()=>{void fundingAction("funding_open_link",{kind:"import_candidate",id:g.id}).catch(e=>setError(errorMessage(e)));}}>Review official online call</button><button className="secondary-button" disabled={busy||remembered.includes(g.id)} onClick={()=>void remember(g.id)}>{remembered.includes(g.id)?"Remembered":"Confirm match & remember call"}</button></div></article>)}</div>}
+    {result&&<div><p>{candidates.length} currently open calls shown from {result.total} official matches (up to 20 results checked). {result.message}</p>{!candidates.length&&<p>No currently open application call found in these results. Closed, expired, project-result and future-opening records are excluded. Try the exact identifier or full official title. Calls outside these two integrations cannot yet be imported automatically. Your document has not been added as a grant or used to invent one.</p>}{candidates.map(g=><article className="funding-import-candidate" key={g.id}><h3>{g.title}</h3><p>{g.externalId} · {g.funder} · {countryName(g.country)} · {g.status}</p><p>Opening: {g.opens??"Not supplied"} · Next application deadline: {nextApplicationDeadline(g)??"Not supplied — verify with the funder"}</p>{(g.deadlines?.length??0)>1&&<p>All source cutoffs: {g.deadlines!.join(", ")}</p>}<p className="funding-muted">Fetched {new Date(g.verifiedAt).toLocaleString()}</p><div className="funding-actions"><button className="text-button" disabled={busy} onClick={()=>{void fundingAction("funding_open_link",{kind:"import_candidate",id:g.id}).catch(e=>setError(errorMessage(e)));}}>Review official online call</button><button className="secondary-button" disabled={busy||remembered.includes(g.id)} onClick={()=>void remember(g.id)}>{remembered.includes(g.id)?"Remembered":"Confirm match & remember call"}</button></div></article>)}</div>}
     <p className="funding-muted">PDFs need readable text; scanned PDFs require OCR. Word (.docx), text and Markdown are supported. Calls are deduplicated by official URL. Up to 200 calls can be remembered locally; source sync rotates checks across 20 remembered calls per run.</p>
   </section>;
 }

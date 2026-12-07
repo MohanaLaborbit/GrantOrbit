@@ -1,10 +1,10 @@
-# Funding catalogue — GrantOrbit 0.5.4
+# Funding catalogue — GrantOrbit 0.5.5
 
 The existing grant libraries, projects, document editors, privacy settings and advisor remain available. **Discover Funding** adds a separate public funding catalogue. It does not import proposal documents, API keys or researcher profiles into a shared service. No hosted database or paid API account is provisioned.
 
 ## Initial catalogue and browsing
 
-The desktop app bundles the verified 7 December 2026 snapshot and inserts missing public records when Discover Funding opens. This works offline and supplements existing imports without replacing newer local facts or preferences. The UI displays the snapshot date, preserves each record's fetched date and provides Sync official sources for updates. No successful live sync is claimed for bundled data. **Browse grant calls** remains the default; **Add a call document (optional)** adds a panel on the same page. See [the delivery fix](RELEASE-0.5.4.md).
+The desktop app bundles the verified 7 December 2026 snapshot and inserts missing public records when Discover Funding opens. This works offline and supplements existing imports without replacing newer local facts or preferences. The UI displays the snapshot date, preserves each record's fetched date and provides Sync official sources for updates. No successful live sync is claimed for bundled data. **Open grant calls** is the default view, restricted to official application-call pages marked open with a remaining cutoff; users can explicitly include source-listed open calls without a deadline. Any call year is selected initially and the next cutoff controls sorting. Closed/history, upcoming, unknown-status and project-result records are excluded. **Add a call document (optional)** remains on the same page. See [the open-call rules](RELEASE-0.5.5.md). See [the delivery fix](RELEASE-0.5.4.md).
 
 ## Working coverage
 

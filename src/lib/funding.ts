@@ -44,6 +44,30 @@ export function matchesDeadlineWindow(g:Opportunity,months:number,today=localFun
     return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===d&&d>=window.start&&d<=window.end;
   });
 }
+const validCallDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(`${value}T00:00:00Z`))&&new Date(`${value}T00:00:00Z`).toISOString().slice(0,10)===value;
+export function isOfficialFundingCall(g:Opportunity):boolean {
+  try{
+    const url=new URL(g.url);
+    if(url.protocol!=="https:"||url.username||url.password)return false;
+    const path=decodeURIComponent(url.pathname).replace(/\/$/,"");
+    if(g.sourceId==="grants-gov")return ["grants.gov","www.grants.gov"].includes(url.hostname)&&/^\d+$/.test(g.externalId)&&path===`/search-results-detail/${g.externalId}`;
+    if(g.sourceId==="eu-sedia")return url.hostname==="ec.europa.eu"&&path.toLowerCase()===`/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/${g.externalId}`.toLowerCase();
+    return false;
+  }catch{return false;}
+}
+export function nextApplicationDeadline(g:Opportunity,today=localFundingDate()):string|null {
+  return [...new Set([g.deadline,...(g.deadlines??[])].filter((d):d is string=>Boolean(d)))].filter(d=>validCallDate(d)&&d>=today).sort()[0]??null;
+}
+export function isOpenFundingCall(g:Opportunity,today=localFundingDate(),includeUndated=false):boolean {
+  if(!isOfficialFundingCall(g)||g.status!=="open")return false;
+  if(g.opens&&(!validCallDate(g.opens)||g.opens>today))return false;
+  const dates=[g.deadline,...(g.deadlines??[])].filter((d):d is string=>Boolean(d));
+  if(dates.some(d=>!validCallDate(d)))return false;
+  return dates.length?nextApplicationDeadline(g,today)!==null:includeUndated;
+}
+export function compareOpenFundingCalls(a:Opportunity,b:Opportunity,today=localFundingDate()):number {
+  return (nextApplicationDeadline(a,today)??"9999-12-31").localeCompare(nextApplicationDeadline(b,today)??"9999-12-31")||a.title.localeCompare(b.title);
+}
 export function filterFunding(items:Opportunity[],query:string,country:string,status:string,discipline:string|string[],year:number|null=null,continent="",researchMode:"any"|"all"="any",researchTerms="",deadlineMonths=0,today=localFundingDate()){
   const words=query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   return items.filter(g=>(!country||g.country===country)&&(!continent||countryContinent(g.country)===continent)&&(!status||g.status===status)&&matchesDeadlineWindow(g,deadlineMonths,today)&&matchesResearch(g,discipline,researchMode,researchTerms)&&(year===null||fundingYears(g).includes(year))&&words.every(w=>`${g.title} ${g.funder} ${g.description} ${g.eligibility} ${g.externalId} ${(g.researchKeywords??[]).join(" ")} ${g.disciplines.join(" ")}`.toLocaleLowerCase().includes(w)));

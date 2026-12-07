@@ -8,7 +8,7 @@ function loadModule(relative){
  const source=fs.readFileSync(filename,'utf8');
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const module={exports:{}};
- vm.runInNewContext(compiled,{module,exports:module.exports,window:{},require(name){
+ vm.runInNewContext(compiled,{module,exports:module.exports,window:{},URL,require(name){
   if(name==='@tauri-apps/api/core')return {invoke(){throw new Error('Native calls must not run in browser tests');}};
   if(name.endsWith('.json'))return JSON.parse(fs.readFileSync(new URL(name,filename)));
   if(name==='./research')return loadModule('../src/lib/research.ts');
@@ -74,4 +74,36 @@ test('document suggestions use public identifiers and preserve a reviewable shor
  assert.equal(suggestCallQuery('https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/erc-2027-stg'),'ERC-2027-STG');
  assert.equal(suggestCallQuery('','Call_title.txt'),'Call title');
  assert.ok(suggestCallQuery('x'.repeat(1000),'fallback.txt').length<=200);
+});
+
+test('application browsing excludes closed, future, stale, undated and funded-project links',()=>{
+ const {isOpenFundingCall}=module.exports;
+ const base={...records[0],sourceId:'grants-gov',externalId:'123',url:'https://www.grants.gov/search-results-detail/123',status:'open',opens:'2026-01-01',deadline:'2026-12-20'};
+ const calls=[base,...['closed','archived','expired','withdrawn','unknown','unlisted','upcoming','awarded','funded'].map(status=>({...base,status})),{...base,opens:'2026-12-08'},{...base,deadline:'2026-12-06'},{...base,deadline:null},{...base,url:'https://cordis.europa.eu/project/id/123'},{...base,url:'https://www.grants.gov/funded-projects/123'},{...base,url:'https://evil.example/search-results-detail/123'},{...base,deadline:'2026-02-30'}];
+ assert.equal(calls.filter(g=>isOpenFundingCall(g,'2026-12-07')).length,1);
+ assert.equal(isOpenFundingCall({...base,deadline:null},'2026-12-07',true),true);
+ assert.equal(isOpenFundingCall({...base,deadline:'2026-12-06'},'2026-12-07',true),false);
+ assert.equal(isOpenFundingCall({...base,deadline:'2026-12-07'},'2026-12-07'),true);
+});
+test('open multi-stage calls and older-year calls remain actionable, sorted by next cutoff',()=>{
+ const {isOpenFundingCall,nextApplicationDeadline,compareOpenFundingCalls}=module.exports;
+ const base={...records[0],sourceId:'eu-sedia',externalId:'TEST-2026',url:'https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/TEST-2026',status:'open',opens:'2025-01-01',deadline:'2027-03-01'};
+ const multi={...base,id:'multi',deadlines:['2026-10-01','2026-12-12','2027-03-01']};
+ const near={...base,id:'near',deadline:'2026-12-08'};
+ assert.equal(isOpenFundingCall(base,'2026-12-07'),true);
+ assert.equal(isOpenFundingCall(multi,'2026-12-07'),true);
+ assert.equal(nextApplicationDeadline(multi,'2026-12-07'),'2026-12-12');
+ assert.equal([base,multi,near].sort((a,b)=>compareOpenFundingCalls(a,b,'2026-12-07')).map(g=>g.id).join(','),'near,multi,one');
+ const project={...base,url:'https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/projects-results?projectId=123'};
+ assert.equal(isOpenFundingCall(project,'2026-12-07'),false);
+});
+test('shipped catalogue shows only open application calls with remaining deadlines by default',()=>{
+ const {isOpenFundingCall}=module.exports;
+ const snapshot=JSON.parse(fs.readFileSync(new URL('../funding-core/seed-catalogue.json',import.meta.url)));
+ const open=snapshot.opportunities.filter(g=>isOpenFundingCall(g,'2026-12-07'));
+ assert.equal(open.length,937);
+ assert.equal(snapshot.opportunities.filter(g=>isOpenFundingCall(g,'2026-12-07',true)).length,984);
+ assert.ok(open.every(g=>g.status==='open'));
+ assert.ok(open.some(g=>g.sourceId==='eu-sedia'));assert.ok(open.some(g=>g.sourceId==='grants-gov'));
+ assert.ok(open.some(g=>g.opens&&g.opens<'2026-01-01'));
 });
