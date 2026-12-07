@@ -122,8 +122,10 @@ fn multilingual_classification_preserves_source_text() {
     let mut g = record();
     g.title = "Gesundheit und Umwelt Stipendium".into();
     let g = normalise(g).unwrap();
-    assert!(g.disciplines.contains(&"Health".into()));
-    assert!(g.disciplines.contains(&"Environment".into()));
+    assert!(g.disciplines.contains(&"Medicine & health sciences".into()));
+    assert!(g
+        .disciplines
+        .contains(&"Earth & environmental sciences".into()));
     assert_eq!(g.title, "Gesundheit und Umwelt Stipendium");
 }
 #[test]
@@ -300,4 +302,125 @@ fn multi_stage_expiry_advances_to_the_next_cutoff() {
         current_status(&g, NaiveDate::from_ymd_opt(2026, 12, 21).unwrap()),
         "expired"
     );
+}
+#[test]
+fn research_classification_covers_specialties_and_ai_ancestors() {
+    let labels = research::classify(
+        "Deep learning for cancer immunotherapy and quantum physics",
+        "",
+        &[],
+    );
+    for label in [
+        "Life sciences",
+        "Immunology",
+        "Medicine & health sciences",
+        "Cancer & oncology",
+        "Computing & AI",
+        "Artificial intelligence (AI)",
+        "Machine learning",
+        "Deep learning & neural networks",
+        "Physics & astronomy",
+        "Quantum physics",
+    ] {
+        assert!(labels.iter().any(|s| s == label), "Missing {label}");
+    }
+}
+#[test]
+fn research_classification_respects_word_and_source_field_boundaries() {
+    assert!(research::classify("Retail training trails and aims", "", &[]).is_empty());
+    assert!(!research::classify("machine", "learning", &[]).contains(&"Machine learning".into()));
+    assert!(
+        !research::classify("", "", &["machine".into(), "learning".into()])
+            .contains(&"Machine learning".into())
+    );
+    assert!(research::classify("AI", "", &[]).contains(&"Artificial intelligence (AI)".into()));
+    assert!(research::classify("", "", &["machine learning".into()])
+        .contains(&"Artificial intelligence (AI)".into()));
+}
+#[test]
+fn legacy_catalogue_records_are_reclassified_without_a_sync_or_database_mutation() {
+    let mut c = db();
+    let mut g = record();
+    g.title = "Neuroscience and machine learning".into();
+    upsert(&mut c, vec![g]).unwrap();
+    let original: String = c
+        .query_row("SELECT payload FROM opportunities", [], |r| r.get(0))
+        .unwrap();
+    let mut legacy: serde_json::Value = serde_json::from_str(&original).unwrap();
+    legacy["disciplines"] = json!(["Environment"]);
+    legacy.as_object_mut().unwrap().remove("researchKeywords");
+    let payload = legacy.to_string();
+    c.execute("UPDATE opportunities SET payload=?1", [&payload])
+        .unwrap();
+    let result = catalogue(&c).unwrap();
+    assert!(result.opportunities[0]
+        .disciplines
+        .contains(&"Neuroscience".into()));
+    assert!(result.opportunities[0]
+        .disciplines
+        .contains(&"Artificial intelligence (AI)".into()));
+    assert!(!result.opportunities[0]
+        .disciplines
+        .contains(&"Earth & environmental sciences".into()));
+    assert_eq!(
+        c.query_row("SELECT payload FROM opportunities", [], |r| r
+            .get::<_, String>(0))
+            .unwrap(),
+        payload
+    );
+}
+#[test]
+fn source_keywords_are_retained_and_classified_without_eligibility_guessing() {
+    let v = json!({"totalResults":1,"results":[{"language":"en","url":"https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/FIXTURE","metadata":{"type":["1"],"identifier":["FIXTURE"],"title":["Fixture open topic"],"callIdentifier":["FIXTURE-CALL"],"status":["31094502"],"keywords":["genomics","artificial intelligence"]}}]});
+    let (mut gs, _) = parse_eu(&v).unwrap();
+    let g = normalise(gs.remove(0)).unwrap();
+    assert_eq!(g.research_keywords.len(), 2);
+    assert!(g.disciplines.contains(&"Genetics & genomics".into()));
+    assert!(g
+        .disciplines
+        .contains(&"Artificial intelligence (AI)".into()));
+    assert!(g.eligibility.is_empty());
+}
+#[test]
+fn research_taxonomy_is_complete_consistent_and_acyclic() {
+    let v: serde_json::Value =
+        serde_json::from_str(include_str!("../research-areas.json")).unwrap();
+    let groups = v["groups"].as_array().unwrap();
+    assert_eq!(groups.len(), 13);
+    let mut ids = std::collections::BTreeSet::new();
+    let mut labels = std::collections::BTreeSet::new();
+    let mut broader = std::collections::BTreeMap::new();
+    let mut count = 0;
+    for group in groups {
+        for subject in std::iter::once(group).chain(group["children"].as_array().unwrap().iter()) {
+            let id = subject["id"].as_str().unwrap();
+            assert!(ids.insert(id));
+            assert!(labels.insert(subject["label"].as_str().unwrap()));
+            assert!(!subject["terms"].as_array().unwrap().is_empty());
+            broader.insert(
+                id,
+                subject["broader"]
+                    .as_array()
+                    .map(|a| a.iter().map(|id| id.as_str().unwrap()).collect::<Vec<_>>())
+                    .unwrap_or_default(),
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 197);
+    fn walk<'a>(
+        id: &'a str,
+        map: &std::collections::BTreeMap<&'a str, Vec<&'a str>>,
+        path: &mut std::collections::BTreeSet<&'a str>,
+    ) {
+        assert!(path.insert(id), "Research taxonomy cycle");
+        for parent in &map[id] {
+            assert!(map.contains_key(parent));
+            walk(parent, map, path);
+        }
+        path.remove(id);
+    }
+    for id in ids {
+        walk(id, &broader, &mut std::collections::BTreeSet::new());
+    }
 }

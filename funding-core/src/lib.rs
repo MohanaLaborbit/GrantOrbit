@@ -1,4 +1,5 @@
 //! Public funding data only. This database never contains workspace documents or API keys.
+pub mod research;
 use chrono::{Datelike, NaiveDate, Utc};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
@@ -63,6 +64,8 @@ pub struct Opportunity {
     pub detail_verified_at: Option<String>,
     #[serde(default)]
     pub deadlines: Vec<String>,
+    #[serde(default)]
+    pub research_keywords: Vec<String>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -140,7 +143,11 @@ fn all(c: &Connection) -> Result<Vec<Opportunity>> {
         .collect::<std::result::Result<Vec<_>, _>>()?;
     strings
         .into_iter()
-        .map(|s| Ok(serde_json::from_str(&s)?))
+        .map(|s| {
+            let mut g: Opportunity = serde_json::from_str(&s)?;
+            g.disciplines = research::classify(&g.title, &g.description, &g.research_keywords);
+            Ok(g)
+        })
         .collect()
 }
 pub fn effective_deadline(g: &Opportunity, today: NaiveDate) -> Option<String> {
@@ -235,11 +242,12 @@ fn words(s: &str) -> Vec<String> {
 }
 pub fn matching(g: &Opportunity, p: &Profile) -> Match {
     let text = format!(
-        "{} {} {} {}",
+        "{} {} {} {} {}",
         g.title,
         g.description,
         g.eligibility,
-        g.disciplines.join(" ")
+        g.disciplines.join(" "),
+        g.research_keywords.join(" ")
     )
     .to_lowercase();
     let mut reasons = Vec::new();
@@ -342,38 +350,8 @@ fn iso(s: &str) -> Option<String> {
         .find_map(|f| NaiveDate::parse_from_str(s, f).ok())
         .map(|d| d.to_string())
 }
-fn classify(text: &str) -> (Vec<String>, Vec<String>, String) {
+fn classify_career_and_type(text: &str) -> (Vec<String>, String) {
     let t = text.to_lowercase();
-    // Multilingual keywords are heuristic labels; original text remains untouched.
-    let disciplines = [
-        (
-            "Health",
-            vec![
-                "health",
-                "medical",
-                "biomed",
-                "santé",
-                "gesundheit",
-                "salud",
-            ],
-        ),
-        (
-            "Engineering",
-            vec!["engineering", "technology", "ingenieur", "ingénier"],
-        ),
-        (
-            "Environment",
-            vec!["climate", "environment", "biodiversity", "umwelt", "climat"],
-        ),
-        (
-            "Social sciences",
-            vec!["social", "education", "humanities", "sozial"],
-        ),
-    ]
-    .into_iter()
-    .filter(|(_, ws)| ws.iter().any(|w| t.contains(w)))
-    .map(|(s, _)| s.into())
-    .collect();
     let careers = [
         ("doctoral", vec!["doctoral", "phd", "promotion"]),
         ("postdoctoral", vec!["postdoctoral", "postdoc"]),
@@ -391,7 +369,7 @@ fn classify(text: &str) -> (Vec<String>, Vec<String>, String) {
     } else {
         "Unspecified"
     };
-    (disciplines, careers, kind.into())
+    (careers, kind.into())
 }
 pub fn normalise(mut g: Opportunity) -> Result<Opportunity> {
     if g.title.trim().is_empty()
@@ -399,6 +377,8 @@ pub fn normalise(mut g: Opportunity) -> Result<Opportunity> {
         || g.external_id.is_empty()
         || g.description.len() > 200000
         || g.eligibility.len() > 100000
+        || g.research_keywords.len() > 256
+        || g.research_keywords.iter().any(|k| k.chars().count() > 500)
     {
         return Err("Malformed opportunity".into());
     }
@@ -441,16 +421,25 @@ pub fn normalise(mut g: Opportunity) -> Result<Opportunity> {
             return Err("Invalid ISO source date".into());
         }
     }
+    g.research_keywords.sort();
+    g.research_keywords.dedup();
     g.deadlines.sort();
     g.deadlines.dedup();
     g.id = hash(&g.url);
-    let (d, c, k) = classify(&format!("{} {}", g.title, g.description));
-    g.disciplines = d;
+    let (c, k) = classify_career_and_type(&format!("{} {}", g.title, g.description));
+    g.disciplines = research::classify(&g.title, &g.description, &g.research_keywords);
     g.career_stages = c;
     g.funding_type = k;
     g.fingerprint = hash(&format!(
-        "{}|{}|{}|{:?}|{:?}|{}|{:?}",
-        g.title, g.description, g.eligibility, g.deadline, g.opens, g.status, g.deadlines
+        "{}|{}|{}|{:?}|{:?}|{}|{:?}|{:?}",
+        g.title,
+        g.description,
+        g.eligibility,
+        g.deadline,
+        g.opens,
+        g.status,
+        g.deadlines,
+        g.research_keywords
     ));
     Ok(g)
 }
@@ -572,6 +561,7 @@ pub fn parse_grants(v: &Value) -> Result<(Vec<Opportunity>, usize)> {
             fingerprint: String::new(),
             detail_verified_at: None,
             deadlines: vec![],
+            research_keywords: vec![],
         });
     }
     Ok((out, total))
@@ -693,6 +683,16 @@ pub fn parse_eu(v: &Value) -> Result<(Vec<Opportunity>, usize)> {
             fingerprint: String::new(),
             detail_verified_at: None,
             deadlines,
+            research_keywords: m["keywords"]
+                .as_array()
+                .map(|ks| {
+                    ks.iter()
+                        .filter_map(Value::as_str)
+                        .take(256)
+                        .map(|k| k.chars().take(500).collect())
+                        .collect()
+                })
+                .unwrap_or_default(),
         });
     }
     Ok((out, total))
@@ -766,6 +766,7 @@ pub fn parse_rss(xml: &str, source: &Source) -> Result<Vec<Opportunity>> {
                     fingerprint: String::new(),
                     detail_verified_at: None,
                     deadlines: vec![],
+                    research_keywords: vec![],
                 });
             }
             Event::Eof => break,
@@ -851,6 +852,7 @@ pub fn parse_web(html: &str, source: &Source) -> Result<Vec<Opportunity>> {
             fingerprint: String::new(),
             detail_verified_at: None,
             deadlines: vec![],
+            research_keywords: vec![],
         });
     }
     if out.is_empty() {
@@ -878,6 +880,17 @@ pub fn enrich_grant(g: &mut Opportunity, v: &Value) -> Result<()> {
                 .map(|t| field(t, "description"))
                 .collect::<Vec<_>>()
                 .join("; ")
+        })
+        .unwrap_or_default();
+    g.research_keywords = s["fundingActivityCategories"]
+        .as_array()
+        .map(|categories| {
+            categories
+                .iter()
+                .map(|category| field(category, "description"))
+                .filter(|v| !v.is_empty())
+                .take(256)
+                .collect()
         })
         .unwrap_or_default();
     g.detail_verified_at = Some(Utc::now().to_rfc3339());
@@ -1086,6 +1099,7 @@ async fn sync_sources(c: &mut Connection, selected: Option<&str>) -> Result<Vec<
                             g.description = previous.description.clone();
                             g.eligibility = previous.eligibility.clone();
                             g.detail_verified_at = previous.detail_verified_at.clone();
+                            g.research_keywords = previous.research_keywords.clone();
                         }
                     }
                     records.sort_by_key(|g| g.detail_verified_at.clone());

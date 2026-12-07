@@ -5,22 +5,27 @@ import { continents, countryContinent, countryCoverage, countryName, filterFundi
 import type { Catalogue, CopilotAnswer, Profile, SyncRun } from "../../lib/funding";
 import type { AppSettings } from "../../lib/types";
 import "../../styles/funding.css";
+import {ResearchFilter} from "./ResearchFilter";
+import {researchCounts,researchLabel} from "../../lib/research";
 
 export function FundingPage({settings}:{settings:AppSettings}) {
   const [data,setData]=useState<Catalogue|null>(null),[tab,setTab]=useState("discover"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
   const [currentYear,setCurrentYear]=useState(()=>new Date().getFullYear());
   const [yearSelection,setYearSelection]=useState("current"),[continent,setContinent]=useState(""),[coverageQuery,setCoverageQuery]=useState("");
   const year=yearSelection==="all"?null:yearSelection==="current"?currentYear:Number(yearSelection);
-  const [query,setQuery]=useState(""),[country,setCountry]=useState(""),[status,setStatus]=useState(""),[discipline,setDiscipline]=useState(""),[matched,setMatched]=useState(false),[page,setPage]=useState(0);
+  const [query,setQuery]=useState(""),[country,setCountry]=useState(""),[status,setStatus]=useState(""),[researchAreas,setResearchAreas]=useState<string[]>([]),[matched,setMatched]=useState(false),[page,setPage]=useState(0);
+  const [researchOpen,setResearchOpen]=useState(false),[researchMode,setResearchMode]=useState<"any"|"all">("any"),[researchTerms,setResearchTerms]=useState("");
   const [profile,setProfile]=useState<Profile>({country:"",keywords:"",careerStage:""}),[selected,setSelected]=useState<string[]>([]),[question,setQuestion]=useState("Summarise the selected opportunities and explain what eligibility evidence is missing."),[language,setLanguage]=useState("English"),[approved,setApproved]=useState(false),[answer,setAnswer]=useState<CopilotAnswer|null>(null);
   const load=async()=>{const result=await fundingCatalogue();setData(result);return result;};
   useEffect(()=>{const timer=window.setInterval(()=>setCurrentYear(new Date().getFullYear()),60_000);return ()=>window.clearInterval(timer);},[]);
   useEffect(()=>{load().then(d=>setProfile(d.profile)).catch(e=>setError(errorMessage(e)));},[]);
   useEffect(()=>{setApproved(false);},[settings.aiProvider,settings.cloudApiBaseUrl,settings.cloudModel,selected.join(","),question,language]);
-  useEffect(()=>{setPage(0);},[query,country,status,discipline,matched,year,continent]);
+  useEffect(()=>{setPage(0);},[query,country,status,researchAreas,researchMode,researchTerms,matched,year,continent]);
   const perform=async(action:()=>Promise<unknown>,message="")=>{setBusy(true);setError("");setNotice("");try{await action();await load();setNotice(message);}catch(e){setError(errorMessage(e));}finally{setBusy(false);}};
   const matches=useMemo(()=>new Map(data?.matches.map(m=>[m.id,m])),[data]);
-  const results=useMemo(()=>filterFunding(data?.opportunities??[],query,country,status,discipline,year,continent).filter(g=>!matched||(matches.get(g.id)?.score??0)>0).sort((a,b)=>(matched?(matches.get(b.id)?.score??0)-(matches.get(a.id)?.score??0):0)||a.title.localeCompare(b.title)),[data,query,country,status,discipline,matched,matches,year,continent]);
+  const results=useMemo(()=>filterFunding(data?.opportunities??[],query,country,status,researchAreas,year,continent,researchMode,researchTerms).filter(g=>!matched||(matches.get(g.id)?.score??0)>0).sort((a,b)=>(matched?(matches.get(b.id)?.score??0)-(matches.get(a.id)?.score??0):0)||a.title.localeCompare(b.title)),[data,query,country,status,researchAreas,researchMode,researchTerms,matched,matches,year,continent]);
+  const subjectCounts=useMemo(()=>researchCounts(filterFunding(data?.opportunities??[],query,country,status,[],year,continent).filter(g=>!matched||(matches.get(g.id)?.score??0)>0)),[data,query,country,status,year,continent,matched,matches]);
+  const clearResearch=()=>{setResearchAreas([]);setResearchTerms("");setResearchMode("any");};
   const coverage=useMemo(()=>countryCoverage(data?.opportunities??[],data?.sources??[],year),[data,year]);
   const availableYears=useMemo(()=>[...new Set([currentYear+1,...(data?.opportunities.flatMap(fundingYears)??[])])].filter(y=>y!==currentYear).sort((a,b)=>b-a),[data,currentYear]);
   const countries=coverage.filter(c=>!continent||c.country.continent===continent);
@@ -42,9 +47,11 @@ export function FundingPage({settings}:{settings:AppSettings}) {
         <label>Continent<select value={continent} onChange={e=>{const next=e.target.value;setContinent(next);if(next&&country&&countryContinent(country)!==next)setCountry("");}}><option value="">All continents</option>{continents.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
         <label>Funder country / programme origin<select value={country} onChange={e=>setCountry(e.target.value)}><option value="">All countries and territories</option>{countries.map(c=><option key={c.country.code} value={c.country.code}>{c.country.name} ({c.records} collected)</option>)}</select></label>
         <label>Status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses (includes closed)</option>{["open","upcoming","expired","unknown","closed","archived","withdrawn","unlisted"].map(s=><option key={s}>{s}</option>)}</select></label>
-        <label>Research area (inferred)<select value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">All</option>{[...new Set(data?.opportunities.flatMap(g=>g.disciplines))].sort().map(d=><option key={d}>{d}</option>)}</select></label>
+        <label>Research areas (inferred)<button className="secondary-button research-open-button" aria-expanded={researchOpen} onClick={()=>setResearchOpen(open=>!open)}>{researchAreas.length?`${researchAreas.length} selected area${researchAreas.length===1?"":"s"}`:researchTerms.trim()?"Custom research terms":"All research areas"} · {researchOpen?"Hide":"Choose"}</button></label>
         <label className="funding-check"><input type="checkbox" checked={matched} onChange={e=>setMatched(e.target.checked)}/>Potential profile matches</label>
       </div>
+      {researchOpen&&<ResearchFilter selected={researchAreas} mode={researchMode} terms={researchTerms} counts={subjectCounts} onSelected={setResearchAreas} onMode={setResearchMode} onTerms={setResearchTerms} onClose={()=>setResearchOpen(false)}/>}
+      {(researchAreas.length>0||researchTerms.trim())&&<div className="research-active"><span>{researchMode==="all"?"All selected areas":"Any selected area"}:</span>{researchAreas.map(id=><button key={id} className="research-chip" onClick={()=>setResearchAreas(ids=>ids.filter(value=>value!==id))} aria-label={`Remove ${researchLabel(id)} filter`}>{researchLabel(id)} ×</button>)}{researchTerms.trim()&&<span className="research-keywords">Research keywords: {researchTerms}</span>}<button className="text-button" onClick={clearResearch}>Clear research filters</button></div>}
       <p className="funding-muted">{results.length} results for {yearLabel}. {year!==null?"Year uses documented opening dates or any deadline, including multi-stage cutoffs; closed and archived calls are included. Unknown dates do not establish a year.":"Showing all collected dates, including records without dates."} Funder origin does not establish applicant eligibility.</p>
       <div className="funding-coverage-notice"><Globe2 size={18}/><div><strong>Worldwide filters, verified source coverage</strong><p>Browse 250 countries and territories across all seven continents. Current collection is limited to enabled official sources; it does not contain every opportunity worldwide. Countries with no collected records remain visible.</p><button className="text-button" onClick={()=>setTab("coverage")}>Inspect country-by-country coverage</button></div></div>
       {!results.length&&<section className="hub-panel funding-empty"><Globe2 size={28}/><h2>{data?.opportunities.length?`No collected ${yearLabel} calls match these filters`:"Sync to populate your funding catalogue"}</h2><p>{country?`${countryName(country)} has no collected records matching this view. This does not mean funding is unavailable there.`:"Sync approved sources to collect dated calls. Missing source coverage and unknown dates are shown explicitly."}</p><button className="secondary-button" onClick={()=>setTab("coverage")}>View coverage and official source links</button></section>}

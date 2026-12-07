@@ -2,6 +2,10 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.5.2 — Research-area discovery
+
+Discover Funding includes a searchable research-area picker with **13 broad areas and 184 specialties**, including life sciences, physics, AI, medicine, engineering, mathematics, environment, energy, agriculture, social sciences and humanities. Select multiple fields using any/all matching, or enter custom research keywords for specialties beyond the catalogue. Inferred labels refresh for existing calls without another sync. See [research filtering and verification](docs/RELEASE-0.5.2.md).
+
 ## Version 0.5.1 — Current-year calls and worldwide browsing
 
 Discover Funding defaults to the current calendar year and includes closed and archived calls. A call matches through its documented opening or any cutoff date; unknown dates and years in prose do not establish its call year. Select a different year or all collected years when needed.
