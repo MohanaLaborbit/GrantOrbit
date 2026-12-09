@@ -7,9 +7,12 @@ profile="${1:-GrantOrbit-notary}"
 if [ ! -d "$APP" ]; then echo "Build the app first." >&2; exit 2; fi
 codesign --verify --deep --strict --verbose=2 "$APP"
 info=$(codesign -dv --verbose=4 "$APP" 2>&1)
-for required in 'Authority=Developer ID Application:' 'Timestamp=' '(runtime)'; do
+for required in 'Authority=Developer ID Application:' 'Timestamp='; do
   if ! printf '%s\n' "$info" | grep -Fq "$required"; then echo "NOT SUBMITTED: signature lacks $required. Build with your Developer ID Application certificate first." >&2; exit 2; fi
 done
+if ! printf '%s\n' "$info" | grep -Eq 'flags=.*[(,]runtime[,)]'; then
+  echo "NOT SUBMITTED: signature lacks Hardened Runtime. Rebuild with the release configuration." >&2; exit 2
+fi
 mkdir -p "$KIT_DIR/reports" "$KIT_DIR/downloads"
 ditto -c -k --keepParent "$APP" "$KIT_DIR/reports/GrantOrbit-submission.zip"
 # Only this command uploads the app. No Apple password appears in its arguments.

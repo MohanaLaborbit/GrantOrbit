@@ -42,6 +42,17 @@ const previewSettings: AppSettings = {
 
 export const desktopAvailable = isTauri;
 
+export interface BackupPreview {
+  path: string; createdAt: string; appVersion: string; token: string; fileCount: number; totalBytes: number;
+  counts: { projects: number; grants: number; documents: number; versions: number; analyses: number; fundingCalls: number };
+}
+export interface BackupRestoreResult { recoveryBackupPath: string; workspacePath: string }
+function requireDesktopBackup() { if (!isTauri()) throw new Error("Backup and restore are available in the GrantOrbit desktop app."); }
+export async function chooseBackupFolder(): Promise<string | null> { requireDesktopBackup(); return invoke("choose_backup_folder"); }
+export async function createBackup(destination: string, kind: "local" | "cloud" | "network"): Promise<BackupPreview> { requireDesktopBackup(); return invoke("create_backup", { destination, kind }); }
+export async function inspectBackup(path: string): Promise<BackupPreview> { requireDesktopBackup(); return invoke("inspect_backup", { path }); }
+export async function restoreBackup(path: string, token: string): Promise<BackupRestoreResult> { requireDesktopBackup(); return invoke("restore_backup", { path, token, confirmed: true }); }
+
 export async function exportSavedAnalysis(ownerType: string, ownerId: string, id: string) {
   if (!isTauri()) throw new Error("Open the desktop app to export a saved analysis.");
   return invoke<string>("export_analysis", { ownerType, ownerId, id });

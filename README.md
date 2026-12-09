@@ -2,6 +2,10 @@
 
 GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
 
+## Version 0.7.0 — Workspace backup and restore
+
+**Settings → Backup & restore** creates verified snapshots in local/external folders, locally available cloud-sync folders, or mounted network/NAS shares. Restore checks every file, previews saved contents, saves a local recovery copy, and restores documents into a new local folder. Keys and downloaded AI models are excluded; direct cloud-provider login and scheduled automatic backups are not included. See [the workflow, format and limits](docs/RELEASE-0.7.0.md). The latest local verification app is in [GrantOrbit_notarization](GrantOrbit_notarization/README.md).
+
 ## Version 0.6.1 — User profile and website-distribution kit
 
 Save Name, Position and Organization under **Settings → Your profile**. Details persist locally and personalize the workspace label/avatar independently of AI settings. The [Apple notarization kit](GrantOrbit_notarization/README.md) contains the release app, configuration, scripts and checklist. Its initial app is for local verification; actual Developer ID signing and Apple acceptance are still required before website distribution.

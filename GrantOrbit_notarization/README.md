@@ -80,7 +80,7 @@ The script requires a Developer ID Application signature, secure timestamp and H
 ./verify.sh
 ```
 
-After acceptance, `downloads/` contains the **ZIP of the stapled app** and its SHA-256 checksum. Upload only that final ZIP/checksum to your website; do not upload this whole folder. Download through your website on a clean Mac and test launch, user-profile persistence, document import, funding browsing and both Copilots. State the tested macOS versions, CPU architectures and optional Ollama/model requirements on your download page.
+After acceptance, `downloads/` contains the **ZIP of the stapled app** and its SHA-256 checksum. Upload only that final ZIP/checksum to your website; do not upload this whole folder. Download through your website on a clean Mac and test launch, user-profile persistence, document import, funding browsing, both Copilots, and backup/restore with synthetic data. Version 0.7.0 adds **Settings → Backup & restore**; see [the backup guide](../docs/RELEASE-0.7.0.md). State the tested macOS versions, CPU architectures and optional Ollama/model requirements on your download page.
 
 No app has been submitted, notarized or published merely by preparing this folder. The JSON status is updated by the actual workflow, not by the presence of these instructions.
 

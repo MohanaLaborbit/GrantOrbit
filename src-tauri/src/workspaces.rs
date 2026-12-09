@@ -686,6 +686,7 @@ fn owner_column(owner_type: &str) -> Result<&'static str, CommandError> {
 pub(crate) fn lock(
     database: &Database,
 ) -> Result<std::sync::MutexGuard<'_, rusqlite::Connection>, CommandError> {
+    crate::backup::ensure_available()?;
     database
         .0
         .lock()

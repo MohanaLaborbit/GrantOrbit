@@ -1,4 +1,5 @@
 import {UserProfilePanel} from "./UserProfilePanel";
+import {BackupPanel} from "./BackupPanel";
 import { useEffect, useState } from "react";
 import {
   Check, Cloud, Cpu, Database, HardDrive, KeyRound, LoaderCircle, Monitor,
@@ -181,6 +182,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
       </div>
 
       <UserProfilePanel onSaved={onProfileChange}/>
+      <BackupPanel />
       <SettingsSection icon={Palette} title="Appearance" subtitle="Choose how GrantOrbit looks">
         <div className="theme-options" role="radiogroup" aria-label="Application theme">
           <ThemeOption value="light" selected={draft.theme} icon={Sun} title="Light" note="Bright and focused" onSelect={(theme) => patch({ theme }, true)} />

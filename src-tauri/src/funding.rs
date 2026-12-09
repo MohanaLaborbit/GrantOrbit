@@ -12,6 +12,7 @@ fn err(e: impl std::fmt::Display) -> CommandError {
 }
 #[tauri::command]
 pub fn funding_catalogue(path: State<FundingPath>) -> Result<engine::Catalogue, CommandError> {
+    let _maintenance = crate::backup::FUNDING.try_read().map_err(|_| err("Backup or restore is running. Please wait."))?;
     let mut c = engine::open(&path.0).map_err(err)?;
     engine::seed::ensure_bundled(&mut c).map_err(err)?;
     engine::update_alerts(&c).map_err(err)?;
@@ -21,6 +22,7 @@ pub fn funding_catalogue(path: State<FundingPath>) -> Result<engine::Catalogue, 
 pub async fn funding_sync(
     path: State<'_, FundingPath>,
 ) -> Result<Vec<engine::SyncRun>, CommandError> {
+    let _maintenance = crate::backup::FUNDING.read().await;
     engine::sync(&path.0, true).await.map_err(err)
 }
 #[tauri::command]
@@ -29,15 +31,18 @@ pub fn funding_preference(
     key: String,
     value: String,
 ) -> Result<(), CommandError> {
+    let _maintenance = crate::backup::FUNDING.try_read().map_err(|_| err("Backup or restore is running. Please wait."))?;
     let c = engine::open(&path.0).map_err(err)?;
     engine::set_pref(&c, &key, &value).map_err(err)
 }
 #[tauri::command]
 pub fn funding_acknowledge(path: State<FundingPath>, id: String) -> Result<(), CommandError> {
+    let _maintenance = crate::backup::FUNDING.try_read().map_err(|_| err("Backup or restore is running. Please wait."))?;
     engine::acknowledge(&engine::open(&path.0).map_err(err)?, &id).map_err(err)
 }
 #[tauri::command]
 pub async fn funding_download(path: State<'_, FundingPath>) -> Result<usize, CommandError> {
+    let _maintenance = crate::backup::FUNDING.read().await;
     let snapshot = engine::fetch_snapshot().await.map_err(err)?;
     engine::import_snapshot(&mut engine::open(&path.0).map_err(err)?, snapshot).map_err(err)
 }
@@ -47,6 +52,7 @@ pub async fn funding_find_call(
     source_id: String,
     query: String,
 ) -> Result<engine::discovery::SearchResult, CommandError> {
+    let _maintenance = crate::backup::FUNDING.read().await;
     engine::discovery::search(&path.0, &source_id, &query)
         .await
         .map_err(err)
@@ -56,6 +62,7 @@ pub fn funding_remember_call(
     path: State<FundingPath>,
     id: String,
 ) -> Result<engine::Opportunity, CommandError> {
+    let _maintenance = crate::backup::FUNDING.try_read().map_err(|_| err("Backup or restore is running. Please wait."))?;
     engine::discovery::remember(&mut engine::open(&path.0).map_err(err)?, &id).map_err(err)
 }
 
@@ -65,6 +72,7 @@ pub fn funding_open_link(
     kind: String,
     id: String,
 ) -> Result<(), CommandError> {
+    let _maintenance = crate::backup::FUNDING.try_read().map_err(|_| err("Backup or restore is running. Please wait."))?;
     let target = if kind == "import_candidate" {
         let c = engine::open(&path.0).map_err(err)?;
         Some(engine::discovery::candidate(&c, &id).map_err(err)?.url)
@@ -124,6 +132,7 @@ pub async fn funding_copilot(
     approved_api_base_url: Option<String>,
     approved_model: Option<String>,
 ) -> Result<serde_json::Value, CommandError> {
+    let _maintenance = crate::backup::FUNDING.read().await;
     if question.trim().is_empty()
         || question.chars().count() > 1000
         || language.chars().count() > 80

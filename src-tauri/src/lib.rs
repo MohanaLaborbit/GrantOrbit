@@ -1,4 +1,5 @@
 mod advisor;
+mod backup;
 mod cloud;
 mod credentials;
 mod database;
@@ -88,6 +89,7 @@ fn save_settings(
     database: State<Database>,
     mut settings: AppSettings,
 ) -> Result<AppSettings, CommandError> {
+    let _files = backup::file_guard()?;
     let defaults = default_settings(&app)?;
     let previous = database.settings(defaults.clone())?;
     let storage_path = PathBuf::from(settings.storage_path.trim());
@@ -241,11 +243,12 @@ fn remove_api_key(provider: String) -> Result<ApiKeyStatus, CommandError> {
     credentials::remove(&provider)
 }
 
-fn workspace_root(app: &AppHandle, database: &Database) -> Result<PathBuf, CommandError> {
+fn workspace_root(app: &AppHandle, database: &Database) -> Result<backup::WorkspaceRoot, CommandError> {
+    let guard = backup::file_guard()?;
     let settings = database.settings(default_settings(app)?)?;
     let root = PathBuf::from(settings.storage_path);
     create_workspace_folders(&root)?;
-    Ok(root)
+    Ok(backup::WorkspaceRoot { path: root, guard })
 }
 
 #[tauri::command]
@@ -508,6 +511,7 @@ fn export_analysis(
     owner_id: String,
     id: String,
 ) -> Result<String, CommandError> {
+    let _files = backup::file_guard()?;
     let item = advisor::list(&database, &owner_type, &owner_id)?
         .into_iter()
         .find(|item| item.id == id)
@@ -674,13 +678,20 @@ pub fn run() {
             tauri::async_runtime::spawn(async move {
                 loop {
                     // Disabled until the user enables daily public-source access in Discover.
-                    let _ = grantorbit_funding::sync(&funding_path, false).await;
+                    {
+                        let _funding = backup::FUNDING.read().await;
+                        let _ = grantorbit_funding::sync(&funding_path, false).await;
+                    }
                     tokio::time::sleep(std::time::Duration::from_secs(60)).await;
                 }
             });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            backup::choose_backup_folder,
+            backup::inspect_backup,
+            backup::create_backup,
+            backup::restore_backup,
             funding::funding_catalogue,
             funding::funding_sync,
             funding::funding_preference,
