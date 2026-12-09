@@ -1,3 +1,4 @@
+export interface UserProfile {name:string;position:string;organization:string}
 export type View = "funding" | "overview" | "grants" | "projects" | "reviews" | "deadlines" | "settings" | "help";
 export type ThemePreference = "light" | "dark" | "system";
 export type AiProvider = "ollama" | "openai" | "anthropic" | "google" | "openai-compatible";

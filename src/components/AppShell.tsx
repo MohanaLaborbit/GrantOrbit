@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, CircleHelp, FileSearch, FolderKanban, LayoutDashboard, LibraryBig, Search, Settings as SettingsIcon, Sparkles } from "lucide-react";
-import { checkOllama } from "../lib/native";
+import {emptyUserProfile,profileInitials,profileSubtitle} from "../lib/userProfile";
+import { checkOllama,getUserProfile } from "../lib/native";
 import type { AppSettings, OllamaStatus, View } from "../lib/types";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { GrantLibraryPage, ProjectsPage, ReviewCentrePage } from "../features/workspaces/WorkspacePages";
@@ -19,6 +20,8 @@ const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = 
 ];
 
 export function AppShell({ settings, onSettingsChange }: { settings: AppSettings; onSettingsChange: (value: AppSettings) => void }) {
+  const [profile,setProfile]=useState(emptyUserProfile);
+  useEffect(()=>{let active=true;getUserProfile().then(p=>{if(active)setProfile(p);}).catch(()=>{});return ()=>{active=false;};},[]);
   const [view, setView] = useState<View>("overview");
   const [ollama, setOllama] = useState<OllamaStatus | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -39,7 +42,7 @@ export function AppShell({ settings, onSettingsChange }: { settings: AppSettings
     window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler);
   }, []);
   return <div className="app-shell">
-    <aside className="sidebar"><Brand /><div className="workspace-label"><span className="workspace-monogram">G</span><span>Personal workspace<small>Local on this Mac</small></span><span className="workspace-dot" /></div>
+    <aside className="sidebar"><Brand /><div className="workspace-label"><span className="workspace-monogram">{profileInitials(profile.name)}</span><span className="workspace-person" title={[profile.name,profile.position,profile.organization].filter(Boolean).join(" · ")}>{profile.name||"Personal workspace"}<small>{profileSubtitle(profile)}</small></span><span className="workspace-dot" /></div>
       <nav className="main-nav" aria-label="Main navigation"><div className="nav-label">WORKSPACE</div>{navigation.map(({id,label,icon:Icon}) => <button key={id} aria-current={view===id ? "page" : undefined} className={view===id ? "active" : ""} onClick={() => navigate(id)}><Icon size={18} strokeWidth={1.7}/><span>{label}</span>{id==="reviews"&&<span className="nav-new">AI</span>}</button>)}</nav>
       <div className="sidebar-footer"><div className="sidebar-intelligence"><Sparkles size={19}/><strong>Ideas to impact.</strong><p>Private intelligence for your next great proposal.</p></div>
         <button className={view==="settings"?"active":""} onClick={() => navigate("settings")}><SettingsIcon size={18}/><span>Settings</span></button>
@@ -47,7 +50,7 @@ export function AppShell({ settings, onSettingsChange }: { settings: AppSettings
         <div className="local-card"><span className={`status-dot ${ollama?.connected ? "status-dot--online" : ""}`}/><div><strong>{ollama?.connected ? "Ollama connected" : "Ollama offline"}</strong><small>{settings.modelSelection==="automatic" ? "Automatic model selection" : settings.chatModel || "Choose a model in Settings"}</small></div></div>
       </div>
     </aside>
-    <section className="app-main"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{navigation.find(n => n.id===view)?.label || (view==="settings" ? "Settings" : "Features & help")}</strong></div><button className="search-box" onClick={() => setSearchOpen(true)}><Search size={16}/><span>Search anything…</span><kbd>⌘ K</kbd></button><PrivacyPill connected={ollama?.connected} localOnly={settings.privacyMode}/><span className="profile-orb" aria-label="Personal workspace">GO</span></header>
+    <section className="app-main"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{navigation.find(n => n.id===view)?.label || (view==="settings" ? "Settings" : "Features & help")}</strong></div><button className="search-box" onClick={() => setSearchOpen(true)}><Search size={16}/><span>Search anything…</span><kbd>⌘ K</kbd></button><PrivacyPill connected={ollama?.connected} localOnly={settings.privacyMode}/><button className="profile-orb profile-shortcut" aria-label={profile.name?`Edit profile for ${profile.name}`:"Edit your profile"} title="Your profile" onClick={()=>navigate("settings")}>{profileInitials(profile.name)}</button></header>
       <div className="page-scroll">
         {view==="overview"&&<MissionDashboard key={dataRevision} settings={settings} connected={Boolean(ollama?.connected)} onNavigate={navigate} onOpen={open}/>}
         {view==="funding"&&<FundingPage settings={settings}/>}
@@ -56,7 +59,7 @@ export function AppShell({ settings, onSettingsChange }: { settings: AppSettings
         {view==="reviews"&&<ReviewCentrePage onOpenProjects={() => navigate("projects")}/>}
         {view==="deadlines"&&<DeadlinesPage onOpen={open}/>}
         {view==="help"&&<HelpPage/>}
-        {view==="settings"&&<SettingsPage settings={settings} onChange={onSettingsChange} status={ollama} onStatus={setOllama}/>}
+        {view==="settings"&&<SettingsPage onProfileChange={setProfile} settings={settings} onChange={onSettingsChange} status={ollama} onStatus={setOllama}/>}
       </div>
     </section>
     {searchOpen&&<SearchDialog onClose={() => setSearchOpen(false)} onOpen={open}/>}

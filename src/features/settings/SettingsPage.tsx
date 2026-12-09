@@ -1,3 +1,4 @@
+import {UserProfilePanel} from "./UserProfilePanel";
 import { useEffect, useState } from "react";
 import {
   Check, Cloud, Cpu, Database, HardDrive, KeyRound, LoaderCircle, Monitor,
@@ -20,7 +21,8 @@ const providerOptions: { value: AiProvider; name: string; note: string; local: b
   { value: "openai-compatible", name: "Custom API", note: "OpenAI-compatible", local: false },
 ];
 
-export function SettingsPage({ settings, onChange, status, onStatus }: {
+export function SettingsPage({ settings, onChange, status, onStatus, onProfileChange }: {
+  onProfileChange?:(profile:import("../../lib/types").UserProfile)=>void;
   settings: AppSettings;
   onChange: (value: AppSettings) => void;
   status: OllamaStatus | null;
@@ -178,6 +180,7 @@ export function SettingsPage({ settings, onChange, status, onStatus }: {
         </button>
       </div>
 
+      <UserProfilePanel onSaved={onProfileChange}/>
       <SettingsSection icon={Palette} title="Appearance" subtitle="Choose how GrantOrbit looks">
         <div className="theme-options" role="radiogroup" aria-label="Application theme">
           <ThemeOption value="light" selected={draft.theme} icon={Sun} title="Light" note="Bright and focused" onSelect={(theme) => patch({ theme }, true)} />

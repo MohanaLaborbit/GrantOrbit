@@ -1,0 +1,18 @@
+# Generated app, submission archives, tickets/logs and release manifests.
+*.app/
+*.zip
+*.sha256
+.build.*/
+previous/
+reports/
+downloads/
+build-info.json
+notarization-status.json
+# Keep signing secrets out of the repository and this distribution kit.
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.key
+*.certSigningRequest

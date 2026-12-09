@@ -72,6 +72,15 @@ export async function setProjectStatus(id: string, status: string) {
   return invoke<void>("set_project_status", { id, status });
 }
 
+export async function getUserProfile():Promise<import("./types").UserProfile>{
+ if(isTauri())return invoke("get_user_profile");
+ try{return {...{name:"",position:"",organization:""},...JSON.parse(localStorage.getItem("grantorbit-user-profile")??"{}")};}catch{return {name:"",position:"",organization:""};}
+}
+export async function saveUserProfile(profile:import("./types").UserProfile):Promise<import("./types").UserProfile>{
+ if(isTauri())return invoke("save_user_profile",{profile});
+ const value={name:profile.name.trim(),position:profile.position.trim(),organization:profile.organization.trim()};localStorage.setItem("grantorbit-user-profile",JSON.stringify(value));return value;
+}
+
 export async function getSettings(): Promise<AppSettings> {
   if (!isTauri()) return previewSettings;
   return invoke<AppSettings>("get_settings");

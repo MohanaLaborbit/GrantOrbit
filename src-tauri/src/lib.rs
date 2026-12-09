@@ -8,6 +8,7 @@ mod models;
 mod office;
 mod ollama;
 mod project_copilot;
+mod user_profile;
 mod workspaces;
 
 use database::Database;
@@ -62,6 +63,18 @@ fn default_settings(app: &AppHandle) -> Result<AppSettings, CommandError> {
         model_budget_gb: 12.0,
         cloud_risk_accepted: false,
     })
+}
+
+#[tauri::command]
+fn get_user_profile(database: State<Database>) -> Result<user_profile::UserProfile, CommandError> {
+    user_profile::load(&database)
+}
+#[tauri::command]
+fn save_user_profile(
+    database: State<Database>,
+    profile: user_profile::UserProfile,
+) -> Result<user_profile::UserProfile, CommandError> {
+    user_profile::save(&database, profile)
 }
 
 #[tauri::command]
@@ -678,6 +691,8 @@ pub fn run() {
             funding::funding_find_call,
             funding::funding_remember_call,
             get_settings,
+            get_user_profile,
+            save_user_profile,
             save_settings,
             check_ollama,
             list_ollama_models,
