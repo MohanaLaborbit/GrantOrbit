@@ -154,7 +154,7 @@ pub async fn funding_copilot(
         &approved_provider,
         &approved_api_base_url,
     )?;
-    if settings.ai_provider != "ollama" && approved_model != settings.cloud_model {
+    if !settings.is_local() && approved_model != settings.cloud_model {
         return Err(err(
             "Your model changed. Approve the current model before sending.",
         ));
@@ -184,6 +184,8 @@ pub async fn funding_copilot(
             .answer(&settings.ollama_endpoint, &route.model, system, &prompt)
             .await?;
         (answer, route.model)
+    } else if settings.ai_provider == "local-openai" {
+        (crate::local_models::answer(&settings,system,&prompt).await?,crate::local_models::route(&settings,"question")?.model)
     } else {
         (
             cloud::answer(&settings, system, &prompt).await?,
@@ -201,7 +203,7 @@ fn require_cloud_approval(
     provider: &str,
     endpoint: &Option<String>,
 ) -> Result<(), CommandError> {
-    if settings.ai_provider != "ollama"
+    if !settings.is_local()
         && (!settings.cloud_risk_accepted
             || !confirmed
             || provider != settings.ai_provider

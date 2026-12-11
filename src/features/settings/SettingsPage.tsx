@@ -1,3 +1,5 @@
+import {isLocalProvider} from "../../lib/aiProvider";
+import {LocalModelPanel} from "./LocalModelPanel";
 import {UserProfilePanel} from "./UserProfilePanel";
 import {BackupPanel} from "./BackupPanel";
 import { useEffect, useState } from "react";
@@ -16,6 +18,7 @@ import { API_PRIVACY_NOTICE } from "../../lib/privacy";
 
 const providerOptions: { value: AiProvider; name: string; note: string; local: boolean }[] = [
   { value: "ollama", name: "Ollama", note: "Runs on this Mac", local: true },
+  { value: "local-openai", name: "Other local server", note: "LM Studio · llama.cpp · Jan", local: true },
   { value: "openai", name: "OpenAI", note: "Cloud API", local: false },
   { value: "anthropic", name: "Anthropic", note: "Cloud API", local: false },
   { value: "google", name: "Google Gemini", note: "Cloud API", local: false },
@@ -42,7 +45,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
   const embeddingModels = models.filter((model) => model.capabilities.includes("embedding") || /embed|bge|nomic/i.test(model.name));
 
   useEffect(() => {
-    if (draft.aiProvider === "ollama") {
+    if (isLocalProvider(draft.aiProvider)) {
       setKeyStatus(null);
       return;
     }
@@ -115,7 +118,8 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
   }
 
   async function save() {
-    if (draft.aiProvider !== "ollama") {
+    if (draft.aiProvider === "local-openai" && (!draft.localModel?.trim() || !draft.localModelConfirmed)) { setNotice("Choose your local model and confirm local processing first."); return; }
+    if (!isLocalProvider(draft.aiProvider)) {
       if (!draft.cloudRiskAccepted) { setNotice("Read and accept the API privacy notice first."); return; }
       if (!draft.cloudModel?.trim()) { setNotice("Enter the model name for your selected provider."); return; }
       if (!keyStatus?.configured) { setNotice("Save an API key to the macOS Keychain before enabling this provider."); return; }
@@ -166,7 +170,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
   }
 
   function chooseProvider(aiProvider: AiProvider) {
-    patch({ aiProvider, privacyMode: aiProvider === "ollama", cloudRiskAccepted: false });
+    patch({ aiProvider, privacyMode: isLocalProvider(aiProvider), cloudRiskAccepted: false });
     setApiKey("");
     setNotice(null);
   }
@@ -192,7 +196,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
         <p className="theme-hint">Theme changes are shown immediately. Save to keep your choice for the next launch.</p>
       </SettingsSection>
 
-      <SettingsSection icon={draft.aiProvider === "ollama" ? Cpu : Cloud} title="AI provider" subtitle="Change models whenever you need">
+      <SettingsSection icon={isLocalProvider(draft.aiProvider) ? Cpu : Cloud} title="AI provider" subtitle="Change models whenever you need">
         <div className="provider-options" role="radiogroup" aria-label="AI provider">
           {providerOptions.map((provider) => (
             <button key={provider.value} type="button" role="radio" aria-checked={draft.aiProvider === provider.value} className={`provider-option ${draft.aiProvider === provider.value ? "selected" : ""}`} onClick={() => chooseProvider(provider.value)}>
@@ -232,7 +236,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
             {status?.connected && embeddingModels.length === 0 && <div className="model-warning"><span>Embedding models are optional and reserved for future semantic search. Current search and the advisor do not require one.</span><button className="secondary-button" onClick={installRecommendedEmbedding} disabled={modelBusy}>{modelBusy ? <LoaderCircle className="spin" size={14} /> : null} Install nomic-embed-text</button></div>}
             {draft.embeddingModel && !/embed|bge|nomic/i.test(draft.embeddingModel) && <div className="model-warning">The saved embedding model <code>{draft.embeddingModel}</code> looks like a chat model. This optional setting is reserved for future semantic search.</div>}
           </div>
-        ) : (
+        ) : draft.aiProvider === "local-openai" ? <LocalModelPanel settings={draft} onChange={patch} onStatus={value=>{if(settings.aiProvider==="local-openai"&&settings.localApiBaseUrl===draft.localApiBaseUrl)onStatus(value);}} /> : (
           <div className="provider-config">
             <div className="cloud-warning"><Cloud size={19} /><div><strong>Your API · your privacy decision</strong><p>{API_PRIVACY_NOTICE}</p><label className="api-consent"><input type="checkbox" checked={draft.cloudRiskAccepted} onChange={e=>patch({cloudRiskAccepted:e.target.checked})} /> I have read this notice, accept these risks, and am authorised to share the material with this provider.</label></div></div>
             <div className="two-fields">
@@ -256,7 +260,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
         </div>
       </SettingsSection>
 
-      <SettingsSection icon={ShieldCheck} title="Privacy status" subtitle={draft.aiProvider === "ollama" ? "Local-only protection is active" : "Cloud provider explicitly selected"} extraClass="privacy-section">
+      <SettingsSection icon={ShieldCheck} title="Privacy status" subtitle={isLocalProvider(draft.aiProvider) ? "Local model processing selected" : "Cloud provider explicitly selected"} extraClass="privacy-section">
         <PrivacyCheck title="No telemetry or analytics" text="GrantOrbit does not transmit usage information." />
         <PrivacyCheck title="Keys stay in Keychain" text="Cloud credentials are never stored alongside documents or settings." />
         <PrivacyCheck title="No automatic cloud fallback" text="GrantOrbit uses only the provider you explicitly select." />
@@ -288,5 +292,5 @@ function PrivacyCheck({ title, text }: { title: string; text: string }) {
 }
 
 function modelPlaceholder(provider: AiProvider) {
-  return ({ ollama: "", openai: "e.g. gpt-5", anthropic: "e.g. claude-sonnet", google: "e.g. gemini-pro", "openai-compatible": "Provider model identifier" })[provider];
+  return ({ ollama: "", "local-openai": "", openai: "e.g. gpt-5", anthropic: "e.g. claude-sonnet", google: "e.g. gemini-pro", "openai-compatible": "Provider model identifier" })[provider];
 }

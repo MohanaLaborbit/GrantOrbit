@@ -1,10 +1,12 @@
+import {LocalModelPanel} from "../settings/LocalModelPanel";
+import {providerLabel} from "../../lib/aiProvider";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Cpu, Database, FolderOpen, HardDrive, LoaderCircle, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { checkOllama, errorMessage, listOllamaModels, saveSettings, startOllama } from "../../lib/native";
 import type { AppSettings, OllamaModel, OllamaStatus } from "../../lib/types";
 
-const steps = ["Welcome", "Ollama", "Chat model", "Embeddings", "Storage", "Finish"];
+const steps = ["Welcome", "Local AI", "Chat model", "Embeddings", "Storage", "Finish"];
 
 export function SetupWizard({ initialSettings, onComplete }: { initialSettings: AppSettings; onComplete: (settings: AppSettings) => void }) {
   const [step, setStep] = useState(0);
@@ -42,7 +44,7 @@ export function SetupWizard({ initialSettings, onComplete }: { initialSettings: 
     finally { setBusy(false); }
   }
 
-  useEffect(() => { if (step === 1 && !status) void detect(); }, [step]);
+  useEffect(() => { if (step === 1 && settings.aiProvider === "ollama" && !status) void detect(); }, [step,settings.aiProvider]);
 
   async function finish() {
     setBusy(true); setError(null);
@@ -52,7 +54,7 @@ export function SetupWizard({ initialSettings, onComplete }: { initialSettings: 
     } catch (cause) { setError(errorMessage(cause)); setBusy(false); }
   }
 
-  const canContinue = step <= 3 || (step === 4 && settings.storagePath.trim().length > 1);
+  const canContinue = (step <= 3 || (step === 4 && settings.storagePath.trim().length > 1)) && !(step === 1 && settings.aiProvider === "local-openai" && (!settings.localModel?.trim() || !settings.localModelConfirmed));
 
   return (
     <main className="setup-shell">
@@ -66,9 +68,9 @@ export function SetupWizard({ initialSettings, onComplete }: { initialSettings: 
         <section className="setup-content">
           <div className="setup-panel">
             {step === 0 && <Welcome />}
-            {step === 1 && <OllamaStep settings={settings} setSettings={setSettings} status={status} busy={busy} detect={detect} start={startLocalAI} />}
-            {step === 2 && <ModelStep type="chat" models={chatModels} selected={settings.chatModel} onSelect={(chatModel) => setSettings({ ...settings, chatModel })} offline={!status?.connected} />}
-            {step === 3 && <ModelStep type="embedding" models={embeddingModels} selected={settings.embeddingModel} onSelect={(embeddingModel) => setSettings({ ...settings, embeddingModel })} offline={!status?.connected} />}
+            {step === 1 && <><label className="field-label">Local model provider<select value={settings.aiProvider} onChange={e=>{setStatus(null);setSettings({...settings,aiProvider:e.target.value as "ollama"|"local-openai",privacyMode:true});}}><option value="ollama">Ollama</option><option value="local-openai">Other local server · LM Studio / llama.cpp / Jan</option></select></label>{settings.aiProvider==="local-openai"?<LocalModelPanel settings={settings} onChange={values=>setSettings({...settings,...values})} onStatus={setStatus}/>:<OllamaStep settings={settings} setSettings={setSettings} status={status} busy={busy} detect={detect} start={startLocalAI} />}</>}
+            {step === 2 && (settings.aiProvider === "local-openai" ? <div className="setup-step"><h1>Your local model</h1><p className="step-lead">{settings.localModel || "Return to Local AI to choose your model."}</p><p>The local server loads this model. You can change it later in Settings.</p></div> : <ModelStep type="chat" models={chatModels} selected={settings.chatModel} onSelect={(chatModel) => setSettings({ ...settings, chatModel })} offline={!status?.connected} />)}
+            {step === 3 && (settings.aiProvider === "local-openai" ? <div className="setup-step"><h1>Embeddings are optional</h1><p className="step-lead">Current keyword search and the Copilots do not require an embedding model. Continue to storage.</p></div> : <ModelStep type="embedding" models={embeddingModels} selected={settings.embeddingModel} onSelect={(embeddingModel) => setSettings({ ...settings, embeddingModel })} offline={!status?.connected} />)}
             {step === 4 && <StorageStep settings={settings} setSettings={setSettings} />}
             {step === 5 && <Finish settings={settings} connected={Boolean(status?.connected)} />}
             {error && <div className="inline-error">{error}</div>}
@@ -84,7 +86,7 @@ export function SetupWizard({ initialSettings, onComplete }: { initialSettings: 
 }
 
 function Welcome() {
-  return <div className="setup-step welcome-step"><div className="step-icon"><Sparkles size={25} /></div><div className="eyebrow">Welcome to GrantOrbit</div><h1>Your private AI grant advisor.</h1><p className="step-lead">Bring funding knowledge, proposal work, and evidence-led review together. Start with Ollama for processing on your Mac.</p><div className="promise-grid"><Benefit icon={HardDrive} title="Stored locally" text="Files, settings, and saved analyses stay on this device." /><Benefit icon={Cpu} title="Powered by Ollama" text="Automatically match local language models to your task." /><Benefit icon={ShieldCheck} title="Your API is optional" text="Configure your own API in Settings and explicitly approve sending excerpts." /></div></div>;
+  return <div className="setup-step welcome-step"><div className="step-icon"><Sparkles size={25} /></div><div className="eyebrow">Welcome to GrantOrbit</div><h1>Your private AI grant advisor.</h1><p className="step-lead">Bring funding knowledge, proposal work, and evidence-led review together. Choose Ollama or another local model server for processing on your Mac.</p><div className="promise-grid"><Benefit icon={HardDrive} title="Stored locally" text="Files, settings, and saved analyses stay on this device." /><Benefit icon={Cpu} title="Powered by Ollama" text="Automatically match local language models to your task." /><Benefit icon={ShieldCheck} title="Your API is optional" text="Configure your own API in Settings and explicitly approve sending excerpts." /></div></div>;
 }
 
 function Benefit({ icon: Icon, title, text }: { icon: typeof Cpu; title: string; text: string }) {
@@ -92,7 +94,7 @@ function Benefit({ icon: Icon, title, text }: { icon: typeof Cpu; title: string;
 }
 
 function OllamaStep({ settings, setSettings, status, busy, detect, start }: { settings: AppSettings; setSettings: (value: AppSettings) => void; status: OllamaStatus | null; busy: boolean; detect: () => void; start: () => void }) {
-  return <div className="setup-step"><div className="step-icon"><Cpu size={25} /></div><div className="eyebrow">Step 1 of 5</div><h1>Connect your local AI</h1><p className="step-lead">GrantOrbit talks only to Ollama on this computer.</p><label className="field-label">Ollama address<input value={settings.ollamaEndpoint} onChange={(event) => setSettings({ ...settings, ollamaEndpoint: event.target.value })} spellCheck={false} /></label><div className={`connection-result ${status?.connected ? "connected" : "offline"}`}>{status?.connected ? <CheckCircle2 size={22} /> : <WifiOff size={22} />}<div><strong>{status?.connected ? "Ollama connected" : "Ollama is not running"}</strong><p>{status?.message ?? "Checking the standard local address…"}</p></div><div className="connection-actions"><button className="secondary-button" onClick={status?.connected ? detect : start} disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <Cpu size={16} />} {status?.connected ? "Test again" : "Start Ollama"}</button>{!status?.connected && <button className="text-button" onClick={detect} disabled={busy}>Check again</button>}</div></div>{!status?.connected && <p className="hint">If Ollama is installed, try Start Ollama. You can also continue without AI and connect it later in Settings.</p>}</div>;
+  return <div className="setup-step"><div className="step-icon"><Cpu size={25} /></div><div className="eyebrow">Step 1 of 5</div><h1>Connect your local AI</h1><p className="step-lead">Connect Ollama on this computer, or select another local server above.</p><label className="field-label">Ollama address<input value={settings.ollamaEndpoint} onChange={(event) => setSettings({ ...settings, ollamaEndpoint: event.target.value })} spellCheck={false} /></label><div className={`connection-result ${status?.connected ? "connected" : "offline"}`}>{status?.connected ? <CheckCircle2 size={22} /> : <WifiOff size={22} />}<div><strong>{status?.connected ? "Ollama connected" : "Ollama is not running"}</strong><p>{status?.message ?? "Checking the standard local address…"}</p></div><div className="connection-actions"><button className="secondary-button" onClick={status?.connected ? detect : start} disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <Cpu size={16} />} {status?.connected ? "Test again" : "Start Ollama"}</button>{!status?.connected && <button className="text-button" onClick={detect} disabled={busy}>Check again</button>}</div></div>{!status?.connected && <p className="hint">If Ollama is installed, try Start Ollama. You can also continue without AI and connect it later in Settings.</p>}</div>;
 }
 
 function ModelStep({ type, models, selected, onSelect, offline }: { type: "chat" | "embedding"; models: OllamaModel[]; selected: string | null; onSelect: (name: string) => void; offline: boolean }) {
@@ -105,7 +107,7 @@ function StorageStep({ settings, setSettings }: { settings: AppSettings; setSett
 }
 
 function Finish({ settings, connected }: { settings: AppSettings; connected: boolean }) {
-  return <div className="setup-step finish-step"><div className="success-orbit"><Check size={29} /></div><div className="eyebrow">Setup complete</div><h1>GrantOrbit is ready.</h1><p className="step-lead">Your private workspace will open with the following local configuration.</p><div className="summary-list"><Summary label="Local AI" value={connected ? "Ollama connected" : "Configure later"} /><Summary label="Chat model" value={settings.chatModel ?? "Not selected"} /><Summary label="Embedding model" value={settings.embeddingModel ?? "Not selected"} /><Summary label="Workspace" value={settings.storagePath} /></div><div className="human-note"><ShieldCheck size={19} /><p><strong>You remain in control.</strong> GrantOrbit supports professional review; it never makes autonomous funding decisions.</p></div></div>;
+  return <div className="setup-step finish-step"><div className="success-orbit"><Check size={29} /></div><div className="eyebrow">Setup complete</div><h1>GrantOrbit is ready.</h1><p className="step-lead">Your private workspace will open with the following local configuration.</p><div className="summary-list"><Summary label="Local AI" value={connected ? `${providerLabel(settings.aiProvider)} connected` : "Configure later"} /><Summary label="Chat model" value={(settings.aiProvider==="local-openai"?settings.localModel:settings.chatModel) ?? "Not selected"} /><Summary label="Embedding model" value={settings.embeddingModel ?? "Not selected"} /><Summary label="Workspace" value={settings.storagePath} /></div><div className="human-note"><ShieldCheck size={19} /><p><strong>You remain in control.</strong> GrantOrbit supports professional review; it never makes autonomous funding decisions.</p></div></div>;
 }
 
 function Summary({ label, value }: { label: string; value: string }) { return <div><span>{label}</span><strong>{value}</strong></div>; }

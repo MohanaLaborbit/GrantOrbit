@@ -15,12 +15,27 @@ pub struct AppSettings {
     pub ai_provider: String,
     pub cloud_model: Option<String>,
     pub cloud_api_base_url: Option<String>,
+    #[serde(default = "local_api_default")]
+    pub local_api_base_url: String,
+    #[serde(default)]
+    pub local_model: Option<String>,
+    #[serde(default)]
+    pub local_model_confirmed: bool,
     #[serde(default = "automatic")]
     pub model_selection: String,
     #[serde(default = "model_budget")]
     pub model_budget_gb: f64,
     #[serde(default)]
     pub cloud_risk_accepted: bool,
+}
+
+pub fn local_api_default() -> String {
+    "http://127.0.0.1:1234/v1".into()
+}
+impl AppSettings {
+    pub fn is_local(&self) -> bool {
+        matches!(self.ai_provider.as_str(), "ollama" | "local-openai")
+    }
 }
 
 fn automatic() -> String {

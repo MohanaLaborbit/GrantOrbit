@@ -61,6 +61,9 @@ impl Database {
                 "ai_provider" => result.ai_provider = value,
                 "cloud_model" => result.cloud_model = nonempty(value),
                 "cloud_api_base_url" => result.cloud_api_base_url = nonempty(value),
+                "local_api_base_url" => result.local_api_base_url = value,
+                "local_model" => result.local_model = nonempty(value),
+                "local_model_confirmed" => result.local_model_confirmed = value == "true",
                 "model_selection" => result.model_selection = value,
                 "model_budget_gb" => result.model_budget_gb = value.parse().unwrap_or(12.0),
                 "cloud_risk_accepted" => result.cloud_risk_accepted = value == "true",
@@ -77,6 +80,9 @@ impl Database {
             .map_err(|_| CommandError::new("database_locked", "The local database is busy."))?;
         let transaction = connection.transaction()?;
         let values = [
+            ("local_api_base_url", settings.local_api_base_url.clone()),
+            ("local_model", settings.local_model.clone().unwrap_or_default()),
+            ("local_model_confirmed", settings.local_model_confirmed.to_string()),
             ("setup_complete", settings.setup_complete.to_string()),
             ("ollama_endpoint", settings.ollama_endpoint.clone()),
             (

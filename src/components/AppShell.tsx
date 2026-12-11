@@ -1,7 +1,8 @@
+import {isLocalProvider,providerLabel,selectedModel} from "../lib/aiProvider";
 import { useEffect, useState } from "react";
 import { CalendarDays, CircleHelp, FileSearch, FolderKanban, LayoutDashboard, LibraryBig, Search, Settings as SettingsIcon, Sparkles } from "lucide-react";
 import {emptyUserProfile,profileInitials,profileSubtitle} from "../lib/userProfile";
-import { checkOllama,getUserProfile } from "../lib/native";
+import { checkOllama,listLocalServerModels,getUserProfile } from "../lib/native";
 import type { AppSettings, OllamaStatus, View } from "../lib/types";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { GrantLibraryPage, ProjectsPage, ReviewCentrePage } from "../features/workspaces/WorkspacePages";
@@ -32,11 +33,15 @@ export function AppShell({ settings, onSettingsChange }: { settings: AppSettings
   const open = (kind: "grant" | "project", id: string) => { setTarget({ kind, id, key: Date.now() }); setView(kind === "grant" ? "grants" : "projects"); };
   useEffect(() => {
     let live = true;
-    const refresh = () => checkOllama(settings.ollamaEndpoint).then(status => { if (live) setOllama(status); }).catch(() => { if (live) setOllama(null); });
+    const refresh = () => {
+      if (!isLocalProvider(settings.aiProvider)) {setOllama(null);return;}
+      const request = settings.aiProvider === "ollama" ? checkOllama(settings.ollamaEndpoint) : listLocalServerModels(settings.localApiBaseUrl).then(result=>({...result,version:null}));
+      return request.then(status => { if (live) setOllama(status); }).catch(() => { if (live) setOllama(null); });
+    };
     void refresh();
     window.addEventListener("focus", refresh);
     return () => { live = false; window.removeEventListener("focus", refresh); };
-  }, [settings.ollamaEndpoint]);
+  }, [settings.aiProvider,settings.ollamaEndpoint,settings.localApiBaseUrl]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(value => !value); } };
     window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler);
@@ -47,10 +52,10 @@ export function AppShell({ settings, onSettingsChange }: { settings: AppSettings
       <div className="sidebar-footer"><div className="sidebar-intelligence"><Sparkles size={19}/><strong>Ideas to impact.</strong><p>Private intelligence for your next great proposal.</p></div>
         <button className={view==="settings"?"active":""} onClick={() => navigate("settings")}><SettingsIcon size={18}/><span>Settings</span></button>
         <button className={view==="help"?"active":""} onClick={() => navigate("help")}><CircleHelp size={18}/><span>Features & help</span></button>
-        <div className="local-card"><span className={`status-dot ${ollama?.connected ? "status-dot--online" : ""}`}/><div><strong>{ollama?.connected ? "Ollama connected" : "Ollama offline"}</strong><small>{settings.modelSelection==="automatic" ? "Automatic model selection" : settings.chatModel || "Choose a model in Settings"}</small></div></div>
+        <div className="local-card"><span className={`status-dot ${ollama?.connected ? "status-dot--online" : ""}`}/><div><strong>{isLocalProvider(settings.aiProvider)?`${providerLabel(settings.aiProvider)} ${ollama?.connected?"connected":"not detected"}`:`${providerLabel(settings.aiProvider)} API selected`}</strong><small>{settings.aiProvider==="ollama"&&settings.modelSelection==="automatic" ? "Automatic model selection" : selectedModel(settings) || "Choose a model in Settings"}</small></div></div>
       </div>
     </aside>
-    <section className="app-main"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{navigation.find(n => n.id===view)?.label || (view==="settings" ? "Settings" : "Features & help")}</strong></div><button className="search-box" onClick={() => setSearchOpen(true)}><Search size={16}/><span>Search anything…</span><kbd>⌘ K</kbd></button><PrivacyPill connected={ollama?.connected} localOnly={settings.privacyMode}/><button className="profile-orb profile-shortcut" aria-label={profile.name?`Edit profile for ${profile.name}`:"Edit your profile"} title="Your profile" onClick={()=>navigate("settings")}>{profileInitials(profile.name)}</button></header>
+    <section className="app-main"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{navigation.find(n => n.id===view)?.label || (view==="settings" ? "Settings" : "Features & help")}</strong></div><button className="search-box" onClick={() => setSearchOpen(true)}><Search size={16}/><span>Search anything…</span><kbd>⌘ K</kbd></button><PrivacyPill connected={ollama?.connected} localOnly={isLocalProvider(settings.aiProvider)}/><button className="profile-orb profile-shortcut" aria-label={profile.name?`Edit profile for ${profile.name}`:"Edit your profile"} title="Your profile" onClick={()=>navigate("settings")}>{profileInitials(profile.name)}</button></header>
       <div className="page-scroll">
         {view==="overview"&&<MissionDashboard key={dataRevision} settings={settings} connected={Boolean(ollama?.connected)} onNavigate={navigate} onOpen={open}/>}
         {view==="funding"&&<FundingPage settings={settings}/>}

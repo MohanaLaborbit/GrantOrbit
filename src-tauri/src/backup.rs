@@ -590,6 +590,7 @@ fn restore(
         ("ai_provider", "ollama"),
         ("privacy_mode", "true"),
         ("cloud_risk_accepted", "false"),
+        ("local_model_confirmed", "false"),
         ("ollama_endpoint", "http://localhost:11434"),
     ] {
         setting(&incoming, key, value)?;
@@ -799,6 +800,7 @@ mod tests {
             setting(&c, "user_name", "Backup QA").unwrap();
             setting(&c, "ai_provider", "openai").unwrap();
             setting(&c, "cloud_risk_accepted", "true").unwrap();
+            setting(&c, "local_model_confirmed", "true").unwrap();
             c.execute("INSERT INTO grant_knowledge_bases(id,name) VALUES('qa-grant','Synthetic grant library')",[]).unwrap();
             c.execute("INSERT INTO project_grant_links(project_id,grant_knowledge_base_id) VALUES(?1,'qa-grant')",[&project]).unwrap();
             c.execute("INSERT INTO advisor_analyses(id,project_id,task,question,answer,model,routing_reason,evidence_json) VALUES('qa-analysis',?1,'ask','Question','Saved answer','QA','QA','[]')",[&project]).unwrap();
@@ -931,6 +933,7 @@ mod tests {
             .unwrap(),
             "false"
         );
+        assert_eq!(c.query_row("SELECT value FROM settings WHERE key='local_model_confirmed'",[],|r|r.get::<_,String>(0)).unwrap(),"false");
         assert_eq!(
             c.query_row(
                 "SELECT value FROM settings WHERE key='ai_provider'",

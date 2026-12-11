@@ -1,3 +1,4 @@
+import {isLocalProvider,providerLabel} from "../../lib/aiProvider";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, BookOpen, Download, History, LoaderCircle, Sparkles } from "lucide-react";
 import { errorMessage, exportOfficeFile, exportSavedAnalysis, getSettings, listAnalyses, previewModelRoute, runAdvisor } from "../../lib/native";
@@ -18,7 +19,7 @@ export function AdvisorPanel({ ownerType, ownerId, projectCopilot=false,ready=tr
   const [route, setRoute] = useState<ModelRoute | null>(null);
   const [settings,setSettings]=useState<AppSettings|null>(null);
   const [approved,setApproved]=useState(false);
-  const cloud=!!settings && settings.aiProvider!=="ollama";
+  const cloud=!!settings && !isLocalProvider(settings.aiProvider);
   useEffect(()=>{getSettings().then(setSettings).catch(e=>setError(errorMessage(e)));},[]);
   const [items, setItems] = useState<Analysis[]>([]);
   const [active, setActive] = useState<Analysis | null>(null);
@@ -64,7 +65,7 @@ export function AdvisorPanel({ ownerType, ownerId, projectCopilot=false,ready=tr
     finally { setBusy(false); setApproved(false); }
   }
   return <section className="advisor-panel" aria-label={projectCopilot?"Project Copilot questions":"Local AI advisor"}>
-    <div className="advisor-intro"><span className="glow-icon"><Sparkles size={22} /></span><div><span className="eyebrow">YOUR GRANT THINKING PARTNER</span><h2>{projectCopilot?"Project Copilot — proposal vs grant call":"Turn your sources into insight."}</h2><p>{projectCopilot?"Ask whether your proposal addresses the call requirements. Compare evidence, find gaps and save suggested revisions with the source excerpts.":"Ask, summarise, or review. Every answer and source excerpt is saved in this workspace."}</p></div><span className="local-badge">{cloud?`${settings?.aiProvider} · API`:"Ollama · local"}</span></div>
+    <div className="advisor-intro"><span className="glow-icon"><Sparkles size={22} /></span><div><span className="eyebrow">YOUR GRANT THINKING PARTNER</span><h2>{projectCopilot?"Project Copilot — proposal vs grant call":"Turn your sources into insight."}</h2><p>{projectCopilot?"Ask whether your proposal addresses the call requirements. Compare evidence, find gaps and save suggested revisions with the source excerpts.":"Ask, summarise, or review. Every answer and source excerpt is saved in this workspace."}</p></div><span className="local-badge">{cloud?`${settings?.aiProvider} · API`:`${settings?providerLabel(settings.aiProvider):"Local AI"} · local`}</span></div>
     <div className="task-tabs" role="group" aria-label="Advisor task">{tasks.filter(t => ownerType === "project" || ["question", "summary"].includes(t.id)).map(t => <button key={t.id} aria-pressed={task === t.id} className={task === t.id ? "selected" : ""} disabled={busy} onClick={() => { setTask(t.id); setQuestion(t.prompt); }}>{t.label}</button>)}</div>
     <div className="advisor-composer">
       <label className="sr-only" htmlFor={`question-${ownerId}`}>Your question or review instructions</label>
@@ -73,7 +74,7 @@ export function AdvisorPanel({ ownerType, ownerId, projectCopilot=false,ready=tr
     </div>
     {route && <details className="routing-explanation"><summary>Why this model?</summary><p>{route.reason}</p></details>}
     {cloud&&<label className="cloud-send-consent"><input type="checkbox" checked={approved} disabled={busy} onChange={e=>setApproved(e.target.checked)}/><span>I approve sending this question and up to eight selected excerpts, including document titles and version details, from this workspace, its linked grant libraries and explicitly linked public call metadata to <strong>{settings?.aiProvider}{settings?.aiProvider==="openai-compatible"?` (${settings.cloudApiBaseUrl})`:""}</strong>. This may include confidential proposal information. I accept information-leakage risks under the API privacy notice and any provider charges.</span></label>}
-    {busy && <p className="feature-note" role="status">{cloud?"Your selected API provider is processing the approved excerpts.":"Ollama is processing selected excerpts on your Mac."} Keep the app open until the answer is saved.</p>}
+    {busy && <p className="feature-note" role="status">{cloud?"Your selected API provider is processing the approved excerpts.":"Your selected local model server is processing excerpts on this computer."} Keep the app open until the answer is saved.</p>}
     {error && <div className="workspace-notice" role="alert">{error}</div>}
     {exportNotice && <p className="workspace-notice" role="status">{exportNotice}</p>}
     {items.length>0&&<label className="report-format">Report export format <select value={reportFormat} onChange={e=>setReportFormat(e.target.value)}><option value="docx">Word (.docx)</option><option value="pdf">PDF (.pdf)</option><option value="md">Markdown (.md)</option></select></label>}

@@ -35,12 +35,37 @@ const previewSettings: AppSettings = {
   aiProvider: "ollama",
   cloudModel: null,
   cloudApiBaseUrl: null,
+  localApiBaseUrl: "http://127.0.0.1:1234/v1",
+  localModel: null,
+  localModelConfirmed: false,
   modelSelection: "automatic",
   modelBudgetGb: 12,
   cloudRiskAccepted: false,
 };
 
 export const desktopAvailable = isTauri;
+
+export interface LocalServerModels { connected: boolean; endpoint: string; message: string; models: string[] }
+export async function listLocalServerModels(endpoint: string): Promise<LocalServerModels> {
+  if (!isTauri()) throw new Error("Open the desktop app to connect to a local model server.");
+  return invoke("local_server_models", {endpoint});
+}
+export async function testLocalServerModel(endpoint: string, model: string, confirmed: boolean): Promise<string> {
+  if (!isTauri()) throw new Error("Open the desktop app to test a local model.");
+  return invoke("local_server_test", {endpoint, model, confirmed});
+}
+export async function localServerKeyStatus(endpoint: string): Promise<boolean> {
+  if (!isTauri()) return false;
+  return invoke("local_server_key_status", {endpoint});
+}
+export async function saveLocalServerKey(endpoint: string, key: string): Promise<void> {
+  if (!isTauri()) throw new Error("Local server tokens can only be saved in the desktop app's Keychain.");
+  return invoke("store_local_server_key", {endpoint, key});
+}
+export async function removeLocalServerKey(endpoint: string): Promise<void> {
+  if (!isTauri()) throw new Error("Open the desktop app to manage local server tokens.");
+  return invoke("remove_local_server_key", {endpoint});
+}
 
 export interface BackupPreview {
   path: string; createdAt: string; appVersion: string; token: string; fileCount: number; totalBytes: number;

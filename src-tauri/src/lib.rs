@@ -6,6 +6,7 @@ mod database;
 mod error;
 mod funding;
 mod models;
+mod local_models;
 mod office;
 mod ollama;
 mod project_copilot;
@@ -60,6 +61,9 @@ fn default_settings(app: &AppHandle) -> Result<AppSettings, CommandError> {
         ai_provider: "ollama".into(),
         cloud_model: None,
         cloud_api_base_url: None,
+        local_api_base_url: models::local_api_default(),
+        local_model: None,
+        local_model_confirmed: false,
         model_selection: "automatic".into(),
         model_budget_gb: 12.0,
         cloud_risk_accepted: false,
@@ -121,14 +125,19 @@ fn save_settings(
     }
     if !matches!(
         settings.ai_provider.as_str(),
-        "ollama" | "openai" | "anthropic" | "google" | "openai-compatible"
+        "ollama" | "local-openai" | "openai" | "anthropic" | "google" | "openai-compatible"
     ) {
         return Err(CommandError::new(
             "invalid_ai_provider",
             "Choose a supported AI provider.",
         ));
     }
-    settings.privacy_mode = settings.ai_provider == "ollama";
+    settings.privacy_mode = settings.is_local();
+    if settings.ai_provider == "local-openai" {
+        local_models::validate_settings(&settings)?;
+        settings.local_api_base_url = local_models::base_url(&settings.local_api_base_url)?.to_string().trim_end_matches('/').into();
+        settings.local_model = settings.local_model.map(|m|m.trim().into());
+    }
     if !settings.privacy_mode {
         if !settings.cloud_risk_accepted {
             return Err(CommandError::new(
@@ -438,6 +447,7 @@ async fn preview_model_route(
     task: String,
 ) -> Result<advisor::ModelRoute, CommandError> {
     let settings = database.settings(default_settings(&app)?)?;
+    if settings.ai_provider == "local-openai" { return local_models::route(&settings, &task); }
     if settings.ai_provider != "ollama" {
         advisor::task_instruction(&task)?;
         return Ok(advisor::ModelRoute {
@@ -583,10 +593,10 @@ async fn run_advisor(
         ));
     }
     let settings = database.settings(default_settings(&app)?)?;
-    if settings.ai_provider != "ollama" && (!settings.cloud_risk_accepted || !cloud_confirmed) {
+    if !settings.is_local() && (!settings.cloud_risk_accepted || !cloud_confirmed) {
         return Err(CommandError::new("consent_required", "Confirm that this request may send your question and selected document excerpts to your API provider."));
     }
-    if settings.ai_provider != "ollama"
+    if !settings.is_local()
         && (approved_provider != settings.ai_provider
             || approved_api_base_url != settings.cloud_api_base_url)
     {
@@ -611,6 +621,8 @@ async fn run_advisor(
             .models(&settings.ollama_endpoint)
             .await?;
         advisor::route(&models, &task, &settings)?
+    } else if settings.ai_provider == "local-openai" {
+        local_models::route(&settings, &task)?
     } else {
         advisor::ModelRoute {model:settings.cloud_model.clone().unwrap_or_default(),task:task.clone(),size_gb:0.0,reason:format!("{} API; user approved sending the selected excerpts to {}. Privacy notice v1 accepted.",settings.ai_provider,cloud::endpoint(&settings)?.host_str().unwrap_or("provider"))}
     };
@@ -636,6 +648,8 @@ async fn run_advisor(
         OllamaClient::new()?
             .answer(&settings.ollama_endpoint, &route.model, system, &prompt)
             .await?
+    } else if settings.ai_provider == "local-openai" {
+        local_models::answer(&settings, system, &prompt).await?
     } else {
         cloud::answer(&settings, system, &prompt).await?
     };
@@ -688,6 +702,11 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            local_models::local_server_models,
+            local_models::local_server_test,
+            local_models::local_server_key_status,
+            local_models::store_local_server_key,
+            local_models::remove_local_server_key,
             backup::choose_backup_folder,
             backup::inspect_backup,
             backup::create_backup,

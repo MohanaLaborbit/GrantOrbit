@@ -1,6 +1,10 @@
 # GrantOrbit
 
-GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection for local processing, or explicitly choose your own API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
+GrantOrbit is a local-first AI grant advisor and grant-management desktop application for macOS. Use Ollama with automatic model selection, choose another local model server, or explicitly choose your own cloud API. API use requires acceptance of the privacy disclaimer and approval before sending proposal excerpts. Keys stay in macOS Keychain.
+
+## Version 0.8.0 — Your choice of local model server
+
+Choose **Other local server** in setup or Settings to use a model served by LM Studio, llama.cpp, Jan or another OpenAI-compatible local server. Discover models or enter an identifier, test it, and optionally save an endpoint-scoped token in Keychain. All Copilots use this selection; Ollama and cloud BYOK remain available. See [setup, compatibility and verification](docs/RELEASE-0.8.0.md).
 
 ## Version 0.7.0 — Workspace backup and restore
 
