@@ -1,11 +1,11 @@
 # GrantOrbit website distribution checklist
 
-- [ ] Use the latest profile/notarization source branch and confirm the intended release version.
+- [ ] Confirm `build-info.json` identifies GrantOrbit 0.9.0 and your intended CPU architecture.
 - [ ] Install a valid **Developer ID Application** certificate and its private key in Keychain. Apple Development is insufficient.
-- [ ] Build with `build-release.sh --identity ...`; use universal target only after installing both Rust targets.
-- [ ] Confirm `build-info.json` lists the expected architecture(s), Hardened Runtime, Developer ID and secure timestamp.
-- [ ] Configure the `GrantOrbit-notary` Keychain profile with an Apple app-specific password.
-- [ ] Explicitly run `notarize.sh` to upload the signed application to Apple.
+- [ ] Run `./build-release.sh --developer-id` in this folder. For multiple Developer ID identities, pass the selected name via `--identity`.
+- [ ] Run `./notarize.sh --preflight` and check Hardened Runtime, Developer ID and secure timestamp in `build-info.json`.
+- [ ] Run `./configure-credentials.command GrantOrbit-notary` to store the Apple app-specific password in Keychain.
+- [ ] Run `./notarize.sh GrantOrbit-notary` to upload the signed application to Apple.
 - [ ] Confirm Apple returned **Accepted** and review `reports/notary-log.json`.
 - [ ] Confirm `verify.sh` passes the app signature, stapled ticket and Gatekeeper checks.
 - [ ] Use the final ZIP in `downloads/`, created **after** stapling, with its checksum.

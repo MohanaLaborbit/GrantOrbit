@@ -4,16 +4,26 @@ set -euo pipefail
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$KIT_DIR/.." && pwd)"
 local_build=false
+auto_identity=false
 identity="${GRANTORBIT_SIGNING_IDENTITY:-}"
 target=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --local) local_build=true; shift;;
+    --developer-id) auto_identity=true; shift;;
     --identity) identity="${2:?Supply the complete Developer ID Application identity}"; shift 2;;
     --target) target="${2:?Supply a Rust target}"; shift 2;;
-    *) echo "Usage: $0 --local | --identity 'Developer ID Application: NAME (TEAMID)' [--target universal-apple-darwin]" >&2; exit 2;;
+    *) echo "Usage: $0 --local | --developer-id | --identity 'Developer ID Application: NAME (TEAMID)' [--target universal-apple-darwin]" >&2; exit 2;;
   esac
 done
+if $auto_identity; then
+  if $local_build || [ -n "$identity" ]; then echo "Choose one signing mode." >&2; exit 2; fi
+  identity=$(security find-identity -v -p codesigning | awk -F '"' '$2 ~ /^Developer ID Application: / { print $2 }')
+  case "$identity" in
+    '') echo "Install a valid Developer ID Application certificate with its private key in Keychain." >&2; exit 2;;
+    *$'\n'*) echo "Multiple Developer ID Application identities found. Use --identity with the exact identity for your team." >&2; exit 2;;
+  esac
+fi
 if $local_build; then
   if [ -n "$identity" ]; then echo "Choose either --local or --identity." >&2; exit 2; fi
   identity="-"
@@ -35,6 +45,7 @@ import json,sys
 json.dump({'bundle':{'macOS':{'signingIdentity':sys.argv[1]}}},open(sys.argv[2],'w'))
 PY
 cd "$PROJECT_DIR"
+export CARGO_TARGET_DIR="$PROJECT_DIR/src-tauri/target"
 if [ ! -d node_modules ]; then npm ci; fi
 args=(--bundles app --config "$KIT_DIR/tauri.release.conf.json" --config "$stage/signing.json")
 if [ -n "$target" ]; then args+=(--target "$target"); fi

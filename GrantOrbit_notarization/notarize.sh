@@ -3,6 +3,8 @@
 set -euo pipefail
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP="$KIT_DIR/GrantOrbit.app"
+preflight=false
+if [ "${1:-}" = "--preflight" ]; then preflight=true; shift; fi
 profile="${1:-GrantOrbit-notary}"
 if [ ! -d "$APP" ]; then echo "Build the app first." >&2; exit 2; fi
 codesign --verify --deep --strict --verbose=2 "$APP"
@@ -12,6 +14,10 @@ for required in 'Authority=Developer ID Application:' 'Timestamp='; do
 done
 if ! printf '%s\n' "$info" | grep -Eq 'flags=.*[(,]runtime[,)]'; then
   echo "NOT SUBMITTED: signature lacks Hardened Runtime. Rebuild with the release configuration." >&2; exit 2
+fi
+if $preflight; then
+  echo "Developer ID Application signature, secure timestamp and Hardened Runtime verified."
+  exit 0
 fi
 mkdir -p "$KIT_DIR/reports" "$KIT_DIR/downloads"
 ditto -c -k --keepParent "$APP" "$KIT_DIR/reports/GrantOrbit-submission.zip"

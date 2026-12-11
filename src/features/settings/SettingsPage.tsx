@@ -1,8 +1,9 @@
+import { ModelLibrary } from "./ModelLibrary";
 import {isLocalProvider} from "../../lib/aiProvider";
 import {LocalModelPanel} from "./LocalModelPanel";
 import {UserProfilePanel} from "./UserProfilePanel";
 import {BackupPanel} from "./BackupPanel";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check, Cloud, Cpu, Database, HardDrive, KeyRound, LoaderCircle, Monitor,
   Moon, Palette, RefreshCw, ShieldCheck, Sun, Trash2, Sparkles,
@@ -33,6 +34,8 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
   onStatus: (value: OllamaStatus) => void;
 }) {
   const [draft, setDraft] = useState(settings);
+  const endpointRef = useRef(draft.ollamaEndpoint);
+  endpointRef.current = draft.ollamaEndpoint;
   const [models, setModels] = useState<OllamaModel[]>([]);
   const [apiKey, setApiKey] = useState("");
   const [keyStatus, setKeyStatus] = useState<ApiKeyStatus | null>(null);
@@ -57,9 +60,8 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
   }, [draft.aiProvider]);
 
   function patch(values: Partial<AppSettings>, applyImmediately = false) {
-    const next = { ...draft, ...values };
-    setDraft(next);
-    if (applyImmediately) onChange({...settings,theme:next.theme});
+    setDraft(current => ({ ...current, ...values }));
+    if (applyImmediately && values.theme) onChange({...settings,theme:values.theme});
   }
 
   async function refreshModels() {
@@ -210,7 +212,7 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
         {draft.aiProvider === "ollama" ? (
           <div className="provider-config">
             <div className="config-title"><div><strong>Local Ollama configuration</strong><p>Models and data remain on this Mac.</p></div><span className="local-badge"><ShieldCheck size={13} /> Local</span></div>
-            <label className="field-label">Ollama address<input value={draft.ollamaEndpoint} onChange={(event) => patch({ ollamaEndpoint: event.target.value })} /></label>
+            <label className="field-label">Ollama address<input value={draft.ollamaEndpoint} onChange={(event) => { setModels([]); patch({ ollamaEndpoint: event.target.value }); }} /></label>
             <div className="setting-row">
               <div><span className={`status-dot ${status?.connected ? "status-dot--online" : ""}`} /><strong>{status?.connected ? "Connected" : "Not connected"}</strong><p>{status?.message ?? "Refresh to detect Ollama and its installed models."}</p></div>
               <button className="secondary-button" onClick={status?.connected ? refreshModels : startLocalAI} disabled={modelBusy}>{modelBusy ? <LoaderCircle className="spin" size={15} /> : status?.connected ? <RefreshCw size={15} /> : <Cpu size={15} />} {status?.connected ? "Refresh models" : "Start Ollama"}</button>
@@ -219,6 +221,13 @@ export function SettingsPage({ settings, onChange, status, onStatus, onProfileCh
               <ModelField label="Manual chat model" value={draft.chatModel ?? ""} models={models.filter(m => m.local && m.capabilities.includes("completion"))} onChange={(chatModel) => patch({ chatModel: chatModel || null })} placeholder="e.g. llama3.2:latest" />
               <ModelField label="Embedding model" value={draft.embeddingModel ?? ""} models={embeddingModels} onChange={(embeddingModel) => patch({ embeddingModel: embeddingModel || null })} placeholder="e.g. nomic-embed-text:latest" />
             </div>
+            <ModelLibrary key={draft.ollamaEndpoint} endpoint={draft.ollamaEndpoint} models={models}
+              modelBudgetGb={draft.modelBudgetGb}
+              selected={draft.modelSelection === "manual" ? draft.chatModel : null}
+              unavailable={modelBusy || !status?.connected || status.endpoint !== draft.ollamaEndpoint.trim().replace(/\/+$/, "")}
+              onModels={(endpoint, installed) => { if (endpointRef.current === endpoint) setModels(installed); }}
+              onSelect={chatModel => patch({ chatModel, modelSelection: "manual" })}
+            />
             <div className="routing-panel">
               <div className="routing-heading"><Sparkles size={21} /><div><strong>Intelligent model selection</strong><p>Match each request to a model already installed on your Mac.</p></div></div>
               <div className="two-fields">

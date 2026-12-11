@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type { AiProvider, ApiKeyStatus, AppSettings, DocumentSummary, GrantInput, GrantSummary, OllamaModel, OllamaStatus, ProjectInput, ProjectSummary, WorkspaceStats } from "./types";
 
 const isTauri = () => "__TAURI_INTERNALS__" in window;
@@ -149,9 +149,16 @@ export async function startOllama(): Promise<void> {
   return invoke<void>("start_ollama");
 }
 
-export async function installOllamaModel(endpoint: string, model: string): Promise<void> {
-  if (!isTauri()) return;
-  return invoke<void>("pull_ollama_model", { endpoint, model });
+export interface ModelPullProgress {
+  status: string;
+  completed?: number | null;
+  total?: number | null;
+}
+
+export async function installOllamaModel(endpoint: string, model: string, onProgress?: (progress: ModelPullProgress) => void): Promise<void> {
+  if (!isTauri()) throw new Error("Open the GrantOrbit desktop app to install a local model.");
+  const progress = new Channel<ModelPullProgress>(onProgress);
+  return invoke<void>("pull_ollama_model", { endpoint, model, progress });
 }
 
 export async function getApiKeyStatus(provider: AiProvider): Promise<ApiKeyStatus> {

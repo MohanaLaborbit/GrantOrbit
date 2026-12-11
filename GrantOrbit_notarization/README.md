@@ -14,15 +14,13 @@ This folder contains the latest release application and the configuration/script
 - `SUBMISSION_CHECKLIST.md` — prerequisites and publication checks.
 - `reports/` and `downloads/` — created as the scripts run. Final website downloads appear only after acceptance and validation. Older app copies are preserved in `previous/` when rebuilding.
 
-## Current prerequisite
+## Start here for version 0.9.0
 
-On 9 December 2026 this Mac had an **Apple Development** identity, but no **Developer ID Application** identity. Apple Development/ad-hoc signatures cannot be used for website notarization. You must obtain a Developer ID Application certificate through an active Apple Developer Program account and install it, with its private key, in Keychain.
+The bundled `GrantOrbit.app` is the Apple Silicon verification build. The current signing status is recorded in `notarization-status.json`. To submit today, first install your **Developer ID Application** certificate and its private key in Keychain, then follow the three commands below. The signing check on 11 December 2026 found an Apple Development identity only.
 
-Use Keychain Access → Certificate Assistant → Request a Certificate From a Certificate Authority to create a CSR on this Mac. Save the public CSR here if desired, upload it in Apple Developer → Certificates → Developer ID Application, download the issued `.cer`, and double-click to install it. A certificate request or certificate cannot be fabricated by this kit. Keep its private key in Keychain; no private key, `.p12`, `.p8`, Apple password or user database belongs in this folder or your website download.
+In Xcode, open Settings → Accounts, select your Developer Program team and choose **Manage Certificates**. If your account can issue a **Developer ID Application** certificate, use the + menu to create or add it. You can also import an existing valid identity, including its private key, or follow [Apple’s certificate creation guide](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/). The certificate and its matching private key must appear together in Keychain. Keep private keys and account credentials in Keychain.
 
-## 1. User profile in the app
-
-Open GrantOrbit → Settings → Your profile. Enter Name, Position and Organization and click **Save profile**. The profile is saved independently of AI-provider settings, labels the sidebar/avatar, and is editable by clicking the avatar. It is local user information, not the Apple developer signing identity, and is not automatically included in Copilot requests or app distribution files.
+The repaired [Xcode project](../xcode/GrantOrbit.xcodeproj) provides a runnable local app. Open the project in this source checkout, select **GrantOrbit → My Mac**, and choose **Product → Run** (⌘R). The scheme builds the app and launches it directly. To attach LLDB, enable **Debug executable** under **Product → Scheme → Edit Scheme → Run**. The build uses installed Node.js and stable Rust. For Developer ID distribution, use the scripts below.
 
 ## 2. Build the signed app
 
@@ -31,10 +29,11 @@ These commands assume this folder remains directly inside the GrantOrbit source 
 ```bash
 cd /Users/gopisetty/Mine_all/Job_search_Germany/GrantOrbit/GrantOrbit_notarization
 security find-identity -v -p codesigning
-./build-release.sh --identity "Developer ID Application: YOUR NAME (TEAMID)"
+./build-release.sh --developer-id
+./notarize.sh --preflight
 ```
 
-Use the exact Developer ID Application identity installed in Keychain. The script refuses Apple Development identities. It signs all app components through Tauri and preserves your previous app in `previous/`.
+`--developer-id` selects the single valid Developer ID Application identity in Keychain. If there are multiple, use `--identity "Developer ID Application: YOUR NAME (TEAMID)"` with the exact identity. The build preserves your previous app in `previous/`. Preflight checks the signature, secure timestamp and Hardened Runtime locally.
 
 The initial build is for Apple Silicon (`arm64`). To support Intel and Apple Silicon in one download, install both Rust standard-library targets and rebuild:
 
@@ -80,7 +79,7 @@ The script requires a Developer ID Application signature, secure timestamp and H
 ./verify.sh
 ```
 
-After acceptance, `downloads/` contains the **ZIP of the stapled app** and its SHA-256 checksum. Upload only that final ZIP/checksum to your website; do not upload this whole folder. Download through your website on a clean Mac and test launch, user-profile persistence, document import, funding browsing, both Copilots, and backup/restore with synthetic data. Version 0.7.0 adds **Settings → Backup & restore**; see [the backup guide](../docs/RELEASE-0.7.0.md). Version 0.8.0 adds **Other local server** for user-selected local chat models; see [the local model guide](../docs/RELEASE-0.8.0.md). State the tested macOS versions, CPU architectures and optional Ollama/model requirements on your download page.
+After acceptance, `downloads/` contains the **ZIP of the stapled app** and its SHA-256 checksum. Upload only that final ZIP/checksum to your website; do not upload this whole folder. Download through your website on a clean Mac and test launch, user-profile persistence, document import, funding browsing, in-app model download and selection, Copilot, and backup/restore with synthetic data. Version 0.7.0 adds **Settings → Backup & restore**; see [the backup guide](../docs/RELEASE-0.7.0.md). Version 0.8.0 adds **Other local server** for user-selected local chat models; see [the local model guide](../docs/RELEASE-0.8.0.md). State the tested macOS versions, CPU architectures and optional Ollama/model requirements on your download page.
 
 No app has been submitted, notarized or published merely by preparing this folder. The JSON status is updated by the actual workflow, not by the presence of these instructions.
 

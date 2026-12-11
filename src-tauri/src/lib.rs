@@ -194,8 +194,16 @@ async fn list_ollama_models(endpoint: String) -> Result<Vec<OllamaModel>, Comman
 }
 
 #[tauri::command]
-async fn pull_ollama_model(endpoint: String, model: String) -> Result<(), CommandError> {
-    OllamaClient::new()?.pull(&endpoint, &model).await
+async fn pull_ollama_model(
+    endpoint: String,
+    model: String,
+    progress: tauri::ipc::Channel<ollama::ModelPullProgress>,
+) -> Result<(), CommandError> {
+    OllamaClient::new()?
+        .pull(&endpoint, model.trim(), |update| {
+            let _ = progress.send(update.clone());
+        })
+        .await
 }
 
 #[tauri::command]

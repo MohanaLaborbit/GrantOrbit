@@ -4,16 +4,18 @@
  classes = {};
  objectVersion = 56;
  objects = {
-  000000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2700;}; buildConfigurationList = 000000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000004);};
+  000000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2700;}; buildConfigurationList = 000000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 000000000000000000000003; productRefGroup = 00000000000000000000000B; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000004);};
   000000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000005,000000000000000000000006); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
-  000000000000000000000003 = {isa = PBXGroup; children = (); sourceTree = "<group>";};
-  000000000000000000000004 = {isa = PBXAggregateTarget; buildConfigurationList = 000000000000000000000007; buildPhases = (000000000000000000000008); dependencies = (); name = GrantOrbit; productName = GrantOrbit;};
+  000000000000000000000003 = {isa = PBXGroup; children = (00000000000000000000000B); sourceTree = "<group>";};
+  000000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000007; buildPhases = (000000000000000000000008); dependencies = (); name = GrantOrbit; productName = GrantOrbit; productReference = 00000000000000000000000C; productType = "com.apple.product-type.application";};
   000000000000000000000005 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 12.0;}; name = Debug;};
   000000000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 12.0;}; name = Release;};
   000000000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000009,00000000000000000000000A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
-  000000000000000000000008 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/bash; shellScript = "\"$PROJECT_DIR/../scripts/xcode-build.sh\"\n";};
-  000000000000000000000009 = {isa = XCBuildConfiguration; buildSettings = {ENABLE_USER_SCRIPT_SANDBOXING = NO;}; name = Debug;};
-  00000000000000000000000A = {isa = XCBuildConfiguration; buildSettings = {ENABLE_USER_SCRIPT_SANDBOXING = NO;}; name = Release;};
+  000000000000000000000008 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); outputPaths = ("$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)", "$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)"); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/bash; shellScript = "\"$PROJECT_DIR/../scripts/xcode-build.sh\"\n";};
+  000000000000000000000009 = {isa = XCBuildConfiguration; buildSettings = {ENABLE_USER_SCRIPT_SANDBOXING = NO; CODE_SIGNING_ALLOWED = NO; PRODUCT_NAME = GrantOrbit; EXECUTABLE_NAME = grantorbit; PRODUCT_BUNDLE_IDENTIFIER = com.grantorbit.desktop; SDKROOT = macosx; SUPPORTED_PLATFORMS = macosx;}; name = Debug;};
+  00000000000000000000000A = {isa = XCBuildConfiguration; buildSettings = {ENABLE_USER_SCRIPT_SANDBOXING = NO; CODE_SIGNING_ALLOWED = NO; PRODUCT_NAME = GrantOrbit; EXECUTABLE_NAME = grantorbit; PRODUCT_BUNDLE_IDENTIFIER = com.grantorbit.desktop; SDKROOT = macosx; SUPPORTED_PLATFORMS = macosx;}; name = Release;};
+  00000000000000000000000B = {isa = PBXGroup; children = (00000000000000000000000C); name = Products; sourceTree = "<group>";};
+  00000000000000000000000C = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrantOrbit.app; sourceTree = BUILT_PRODUCTS_DIR;};
  };
  rootObject = 000000000000000000000001;
 }
